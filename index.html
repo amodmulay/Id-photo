@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Private ID Photo Maker</title>
+<link rel="icon" href="data:," />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <h1>Private ID Photo Maker</h1>
+  <p class="privacy" role="note">Your photo never leaves this device.</p>
+</header>
+<main id="main">
+  <section aria-labelledby="h1"><h2 id="h1"><span class="n">1</span> Country</h2>
+    <label for="country">Photo standard</label>
+    <select id="country"></select>
+    <p id="specInfo" class="hint"></p>
+  </section>
+
+  <section aria-labelledby="h2"><h2 id="h2"><span class="n">2</span> Photo</h2>
+    <div class="row">
+      <label class="btn" for="file">Upload a photo</label>
+      <input id="file" type="file" accept="image/*" class="sr" />
+      <button id="camBtn" type="button">Use webcam</button>
+    </div>
+    <div id="camBox" hidden>
+      <video id="video" autoplay playsinline muted></video>
+      <div class="row"><button id="snap" type="button">Take snapshot</button><button id="camStop" type="button" class="sec">Close camera</button></div>
+    </div>
+    <p id="status" class="hint" role="status" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="h3"><h2 id="h3"><span class="n">3</span> Adjust</h2>
+    <div class="editor">
+      <canvas id="edit" tabindex="0" aria-label="Crop preview. Drag to move the photo; arrow keys nudge; plus and minus zoom."></canvas>
+      <div class="controls">
+        <label for="zoom">Zoom</label>
+        <input id="zoom" type="range" min="1" max="5" step="0.01" value="1" />
+        <label for="rot">Rotate <output id="rotOut">0°</output></label>
+        <input id="rot" type="range" min="-15" max="15" step="0.1" value="0" />
+        <button id="reset" type="button" class="sec">Reset</button>
+        <p class="hint">Drag to pan, scroll or use the slider to zoom. Align the face inside the oval, crown and chin on the lines<span id="eyeHint"></span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h4"><h2 id="h4"><span class="n">4</span> Layout &amp; export</h2>
+    <div class="row wrap">
+      <div><label for="paper">Paper</label><select id="paper"></select></div>
+      <div><label for="margin">Margin (mm)</label><input id="margin" type="number" min="0" step="0.5" value="5" /></div>
+      <div><label for="gap">Gap (mm)</label><input id="gap" type="number" min="0" step="0.5" value="2" /></div>
+      <div><label for="max">Max copies</label><input id="max" type="number" min="1" step="1" placeholder="all" /></div>
+    </div>
+    <p id="count" class="count" role="status" aria-live="polite"></p>
+    <canvas id="sheet" aria-label="Print sheet preview"></canvas>
+    <div class="row wrap">
+      <button id="dlJpg" type="button">Download sheet (JPEG)</button>
+      <button id="dlPng" type="button">Download sheet (PNG)</button>
+      <button id="dlOne" type="button" class="sec">Download single photo</button>
+      <button id="print" type="button" class="sec">Print</button>
+    </div>
+  </section>
+</main>
+<img id="printImg" alt="Print sheet" />
+<footer>No uploads, no tracking, no external requests. All processing happens in your browser.</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

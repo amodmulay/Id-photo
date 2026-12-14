@@ -1,0 +1,10 @@
+[
+  {"id":"us","name":"United States passport","widthMm":50.8,"heightMm":50.8,"headMinMm":25,"headMaxMm":35,"eyeLineFromBottomMm":[28,35],"background":"#ffffff","dpi":300},
+  {"id":"in","name":"India passport","widthMm":50.8,"heightMm":50.8,"headMinMm":25,"headMaxMm":35,"background":"#ffffff","dpi":300},
+  {"id":"uk","name":"United Kingdom passport","widthMm":35,"heightMm":45,"headMinMm":29,"headMaxMm":34,"background":"#d9d9d9","dpi":300},
+  {"id":"schengen","name":"Schengen / Germany","widthMm":35,"heightMm":45,"headMinMm":32,"headMaxMm":36,"background":"#d9d9d9","dpi":300},
+  {"id":"ca","name":"Canada passport","widthMm":50,"heightMm":70,"headMinMm":31,"headMaxMm":36,"background":"#ffffff","dpi":300},
+  {"id":"au","name":"Australia passport","widthMm":35,"heightMm":45,"headMinMm":32,"headMaxMm":36,"background":"#ffffff","dpi":300},
+  {"id":"cn","name":"China visa","widthMm":33,"heightMm":48,"headMinMm":28,"headMaxMm":33,"background":"#ffffff","dpi":300},
+  {"id":"jp","name":"Japan passport","widthMm":35,"heightMm":45,"headMinMm":32,"headMaxMm":36,"background":"#ffffff","dpi":300}
+]
