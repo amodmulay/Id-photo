@@ -18,8 +18,8 @@ export interface GridResult {
   placements: Placement[];
 }
 
-// Tolerance (mm) so nominal sizes like 51 mm still fit paper sized in inches (2 in = 50.8 mm).
-const EPS = 0.75;
+// Small epsilon for floating-point rounding only.
+const EPS = 0.01;
 
 function fit(avail: number, size: number, gap: number): number {
   if (size <= 0 || avail + EPS < size) return 0;

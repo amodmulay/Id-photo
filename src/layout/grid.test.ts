@@ -9,7 +9,7 @@ describe("computeGrid", () => {
     expect(r.placements).toHaveLength(30);
   });
   it("fits 6 of 51x51 on 4x6in with 0 margin", () => {
-    const r = computeGrid({ paperWidthMm: 101.6, paperHeightMm: 152.4, photoWidthMm: 51, photoHeightMm: 51, marginMm: 0, gapMm: 0 });
+    const r = computeGrid({ paperWidthMm: 101.6, paperHeightMm: 152.4, photoWidthMm: 50.8, photoHeightMm: 50.8, marginMm: 0, gapMm: 0 });
     expect(r.count).toBe(6);
   });
   it("respects maxCopies", () => {
@@ -33,7 +33,7 @@ describe("mmToPx", () => {
   it("converts at 300 dpi", () => {
     expect(mmToPx(35, 300)).toBe(413);
     expect(mmToPx(45, 300)).toBe(531);
-    expect(mmToPx(51, 300)).toBe(602);
+    expect(mmToPx(50.8, 300)).toBe(600);
     expect(mmToPx(25.4, 300)).toBe(300);
   });
 });
