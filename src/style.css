@@ -1,0 +1,36 @@
+:root{--fg:#1b1f24;--bg:#f6f7f9;--card:#fff;--ac:#1f5fd1;--mut:#5a6270;--bd:#d5d9e0}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--fg);background:var(--bg)}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
+.top{padding:16px 20px;background:var(--card);border-bottom:1px solid var(--bd)}
+h1{margin:0;font-size:1.4rem}
+.privacy{margin:4px 0 0;color:#0b6b3a;font-weight:600}
+main{max-width:900px;margin:0 auto;padding:16px;display:grid;gap:16px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px}
+h2{margin:0 0 10px;font-size:1.15rem;display:flex;gap:8px;align-items:center}
+.n{background:var(--ac);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;font-size:.9rem}
+label{display:block;font-weight:600;margin:6px 0 2px}
+select,input[type=number]{font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:6px;max-width:100%}
+input[type=number]{width:7rem}
+input[type=range]{width:100%}
+button,.btn{font:inherit;display:inline-block;padding:8px 14px;border-radius:6px;border:1px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer;margin:0}
+button.sec{background:#fff;color:var(--ac)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#file:focus-visible+*,.btn:has(+#file:focus-visible){outline:3px solid #ffb000}
+.row{display:flex;gap:10px;align-items:end;margin:6px 0}.wrap{flex-wrap:wrap}
+.hint{color:var(--mut);font-size:.9rem;margin:6px 0}
+.editor{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:16px;align-items:start}
+@media(max-width:640px){.editor{grid-template-columns:1fr}}
+#edit{width:100%;max-width:340px;touch-action:none;border:1px solid var(--bd);cursor:grab;background:#ccc}
+#video{width:100%;max-width:480px;background:#000;border-radius:6px}
+#sheet{max-width:100%;height:auto;border:1px solid var(--bd);background:#fff;margin:6px 0 10px}
+.count{font-weight:600}
+footer{text-align:center;color:var(--mut);padding:16px;font-size:.9rem}
+#printImg{display:none}
+@media print{
+  @page{margin:0}
+  body>*:not(#printImg){display:none!important}
+  #printImg{display:block!important}
+}
