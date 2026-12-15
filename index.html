@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Private ID Photo Maker</title>
 <link rel="icon" href="data:," />
@@ -41,8 +41,10 @@
         <input id="zoom" type="range" min="1" max="5" step="0.01" value="1" />
         <label for="rot">Rotate <output id="rotOut">0°</output></label>
         <input id="rot" type="range" min="-15" max="15" step="0.1" value="0" />
+        <button id="auto" type="button" disabled>Auto-align face</button>
         <button id="reset" type="button" class="sec">Reset</button>
-        <p class="hint">Drag to pan, scroll or use the slider to zoom. Align the face inside the oval, crown and chin on the lines<span id="eyeHint"></span>.</p>
+        <p id="autoMsg" class="hint" role="status" aria-live="polite"></p>
+        <p class="hint">Faces are aligned automatically; fine-tune below. Drag to pan, scroll or use the slider to zoom. Align the face inside the oval, crown and chin on the lines<span id="eyeHint"></span>.</p>
       </div>
     </div>
   </section>

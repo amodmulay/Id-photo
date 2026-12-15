@@ -6,12 +6,15 @@ import { mmToPx } from "./layout/units";
 import { drawCrop, drawGuides, initialState, pan, type CropState, type Source } from "./lib/crop";
 import { canvasToBlob, saveBlob } from "./lib/download";
 import { drawSheet } from "./lib/sheet";
+import { autoCrop, type FaceMetrics } from "./lib/autocrop";
+import { detectFace } from "./lib/face";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const country = $<HTMLSelectElement>("country"), specInfo = $("specInfo"), status = $("status");
 const fileIn = $<HTMLInputElement>("file"), camBtn = $("camBtn"), camBox = $("camBox");
 const video = $<HTMLVideoElement>("video"), snap = $("snap"), camStop = $("camStop");
 const edit = $<HTMLCanvasElement>("edit"), zoom = $<HTMLInputElement>("zoom"), rot = $<HTMLInputElement>("rot");
+const autoBtn = $<HTMLButtonElement>("auto"), autoMsg = $("autoMsg");
 const rotOut = $("rotOut"), eyeHint = $("eyeHint"), reset = $("reset");
 const paperSel = $<HTMLSelectElement>("paper"), marginIn = $<HTMLInputElement>("margin");
 const gapIn = $<HTMLInputElement>("gap"), maxIn = $<HTMLInputElement>("max");
@@ -23,6 +26,33 @@ let src: (Source & { close?: () => void }) | null = null;
 let st: CropState = { zoom: 1, cx: 0, cy: 0, rot: 0 };
 let stream: MediaStream | null = null;
 let printUrl: string | null = null;
+let face: FaceMetrics | null = null;
+let loadId = 0;
+
+function syncControls(): void {
+  zoom.value = String(st.zoom); rot.value = String(st.rot); rotOut.textContent = `${st.rot}°`;
+}
+
+/** Position the crop from the detected face; keeps manual state if no face is known. */
+function applyAuto(): void {
+  if (!src || !face) return;
+  const r = autoCrop(face, spec, src.width, src.height, edit.width, edit.height);
+  st = r.state; syncControls();
+  autoMsg.textContent = r.warning ?? "Aligned automatically. Adjust if needed.";
+  renderAll();
+}
+
+async function runDetect(bmp: ImageBitmap, id: number): Promise<void> {
+  face = null; autoBtn.disabled = true; autoMsg.textContent = "Detecting face on this device…";
+  try {
+    const r = await detectFace(bmp);
+    if (id !== loadId) return;
+    if (r.ok) { face = r.face; autoBtn.disabled = false; applyAuto(); }
+    else autoMsg.textContent = r.reason === "multiple" ? "More than one face found; align manually or use a photo with one person." : "No face found; align manually.";
+  } catch {
+    if (id === loadId) autoMsg.textContent = "Automatic detection is unavailable; align manually.";
+  }
+}
 
 countries.forEach((c) => country.add(new Option(c.name, c.id)));
 papers.forEach((p) => paperSel.add(new Option(p.name, p.id)));
@@ -85,6 +115,7 @@ async function loadBitmap(blob: Blob): Promise<void> {
     zoom.value = "1"; rot.value = "0"; rotOut.textContent = "0°";
     status.textContent = `Loaded photo (${bmp.width} × ${bmp.height}).`;
     renderAll();
+    void runDetect(bmp, ++loadId);
   } catch {
     status.textContent = "Could not read that image.";
   }
@@ -143,10 +174,11 @@ zoom.addEventListener("input", () => setZoom(parseFloat(zoom.value)));
 rot.addEventListener("input", () => { st.rot = parseFloat(rot.value); rotOut.textContent = `${st.rot}°`; renderAll(); });
 reset.addEventListener("click", () => {
   if (!src) return;
-  st = initialState(src); zoom.value = "1"; rot.value = "0"; rotOut.textContent = "0°"; renderAll();
+  st = initialState(src); syncControls(); autoMsg.textContent = ""; renderAll();
 });
+autoBtn.addEventListener("click", applyAuto);
 
-country.addEventListener("change", () => { if (src) st = { ...st }; setSpec(); });
+country.addEventListener("change", () => { setSpec(); applyAuto(); });
 [paperSel, marginIn, gapIn, maxIn].forEach((el) => el.addEventListener("input", renderSheet));
 
 // exports
