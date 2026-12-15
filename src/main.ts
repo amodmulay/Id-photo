@@ -1,3 +1,8 @@
+import "@fontsource/literata/latin-400.css";
+import "@fontsource/literata/latin-500.css";
+import "@fontsource/literata/latin-ext-400.css";
+import "@fontsource/literata/latin-ext-500.css";
+import "@fontsource/literata/latin-400-italic.css";
 import "./style.css";
 import { countries, type CountrySpec } from "./specs";
 import { papers } from "./layout/papers";

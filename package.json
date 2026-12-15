@@ -18,6 +18,7 @@
     "vitest": "^2.1.0"
   },
   "dependencies": {
+    "@fontsource/literata": "^5.3.1",
     "@mediapipe/tasks-vision": "^1.4.0"
   }
 }
