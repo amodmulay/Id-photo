@@ -1,7 +1,7 @@
-/* Fuel ("Tanken") design language: calm matte e-ink, Literata serif, mono caps labels, 2px rules, one orange accent. */
-:root{--accent:#D97757;--bg:#EDEBE6;--fg:#1C1C1A;--mut:#5E5C57;--bd:#C9C6BE;--noise:.035;
+/* Fuel ("Tanken") design language: calm matte e-ink, Literata serif, mono caps labels, 2px rules, orange accent plus four muted section tones (sage, slate, ochre, clay). */
+:root{--accent:#D97757;--t1:#7E9A87;--t2:#7C93A8;--t3:#C2A15B;--t4:#C98B6B;--tint:14%;--card:#F4F2EC;--bg:#EDEBE6;--fg:#1C1C1A;--mut:#5E5C57;--bd:#C9C6BE;--noise:.035;
   --font:'Literata',Georgia,'Times New Roman',serif;--mono:ui-monospace,'SF Mono',Menlo,'Roboto Mono',Consolas,monospace}
-@media(prefers-color-scheme:dark){:root{--bg:#1E1E1C;--fg:#CFCCC4;--mut:#8E8B84;--bd:#3B3A36;--noise:.05;color-scheme:dark}}
+@media(prefers-color-scheme:dark){:root{--bg:#1E1E1C;--fg:#CFCCC4;--mut:#8E8B84;--bd:#3B3A36;--noise:.05;--t1:#8FAE98;--t2:#8DA6BC;--t3:#CDB06C;--t4:#D39A7B;--tint:16%;--card:#262624;color-scheme:dark}}
 /* No motion anywhere. */
 *,*::before,*::after{box-sizing:border-box;transition:none!important;animation:none!important;scroll-behavior:auto!important;box-shadow:none!important;text-shadow:none!important;-webkit-tap-highlight-color:transparent}
 body{margin:0;font:16px/1.5 var(--font);color:var(--fg);background:var(--bg);-webkit-text-size-adjust:100%;overflow-x:hidden}
@@ -12,17 +12,20 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:100;op
 h1{margin:0;font-size:1.8rem;font-weight:400;font-style:italic;line-height:1.2}
 .privacy{margin:.4rem 0 0;font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 main{max-width:40rem;margin:0 auto;padding:0 calc(1.25rem + env(safe-area-inset-right)) 1rem calc(1.25rem + env(safe-area-inset-left))}
-section{padding:1.5rem 0;border-bottom:1px solid var(--bd)}
-h2{margin:0 0 .8rem;font-size:1.1rem;font-weight:500;display:flex;gap:.6rem;align-items:baseline}
-.n{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;color:var(--accent)}
+section{--tone:var(--accent);margin:1rem 0;padding:1.1rem 1.1rem 1.25rem;background:color-mix(in srgb,var(--tone) var(--tint),var(--card));border:1px solid color-mix(in srgb,var(--tone) 45%,var(--bd));border-top:4px solid var(--tone)}
+main>section:nth-of-type(1){--tone:var(--t1)}main>section:nth-of-type(2){--tone:var(--t2)}main>section:nth-of-type(3){--tone:var(--t3)}main>section:nth-of-type(4){--tone:var(--t4)}
+h2{margin:0 0 .8rem;font-size:1.1rem;font-weight:500;display:flex;gap:.6rem;align-items:center}
+.n{font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;min-width:1.9rem;height:1.5rem;line-height:1.5rem;text-align:center;display:inline-block;background:var(--tone);color:#1C1C1A}
 .n::before{content:'0'}
 label{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:.6rem 0 .3rem}
-select,input[type=number]{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--bd);border-radius:0;padding:.5rem .7rem;max-width:100%;min-height:40px}
+select,input[type=number]{font:inherit;color:var(--fg);background:var(--card);border:1px solid color-mix(in srgb,var(--tone) 55%,var(--bd));border-radius:0;padding:.5rem .7rem;max-width:100%;min-height:40px}
 select{width:100%}
 input[type=number]{width:7rem}
-input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--tone)}
 button,.btn{font:inherit;font-family:var(--mono);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;display:inline-flex;align-items:center;min-height:38px;padding:.3rem .9rem;border-radius:0;border:2px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer;margin:0}
 button.sec{background:transparent;color:var(--fg)}
+button:not(.sec):not(:disabled),.btn{background:var(--fg)}
+section button:not(.sec),section .btn{border-color:var(--fg)}
 button:disabled{opacity:.5;cursor:default}
 .controls button{margin:.5rem .5rem 0 0}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
