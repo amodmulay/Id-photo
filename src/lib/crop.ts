@@ -72,3 +72,11 @@ export function drawGuides(ctx: CanvasRenderingContext2D, spec: CountrySpec, w: 
   ctx.restore();
   void h;
 }
+
+/** Centered source rect that object-fit:cover shows for a vw x vh video in an ar (w/h) frame. */
+export function coverRect(vw: number, vh: number, ar: number): { sx: number; sy: number; sw: number; sh: number } {
+  let sw: number, sh: number;
+  if (vw / vh > ar) { sh = vh; sw = Math.round(vh * ar); }
+  else { sw = vw; sh = Math.round(vw / ar); }
+  return { sx: Math.round((vw - sw) / 2), sy: Math.round((vh - sh) / 2), sw, sh };
+}

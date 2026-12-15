@@ -8,7 +8,7 @@ import { countries, type CountrySpec } from "./specs";
 import { papers } from "./layout/papers";
 import { computeGrid } from "./layout/grid";
 import { mmToPx } from "./layout/units";
-import { drawCrop, drawGuides, initialState, pan, type CropState, type Source } from "./lib/crop";
+import { coverRect, drawCrop, drawGuides, initialState, pan, type CropState, type Source } from "./lib/crop";
 import { canvasToBlob, saveBlob } from "./lib/download";
 import { drawSheet } from "./lib/sheet";
 import { autoCrop, type FaceMetrics } from "./lib/autocrop";
@@ -19,6 +19,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const country = $<HTMLSelectElement>("country"), specInfo = $("specInfo"), status = $("status");
 const fileIn = $<HTMLInputElement>("file"), camBtn = $("camBtn"), camBox = $("camBox");
 const video = $<HTMLVideoElement>("video"), snap = $("snap"), camStop = $("camStop");
+const camFrame = $<HTMLDivElement>("camFrame"), camGuide = $<HTMLCanvasElement>("camGuide");
 const edit = $<HTMLCanvasElement>("edit"), zoom = $<HTMLInputElement>("zoom"), rot = $<HTMLInputElement>("rot");
 const bgOn = $<HTMLInputElement>("bgOn"), bgMsg = $("bgMsg"), bgSwatch = $("bgSwatch");
 const autoBtn = $<HTMLButtonElement>("auto"), autoMsg = $("autoMsg");
@@ -151,6 +152,15 @@ async function loadBitmap(blob: Blob): Promise<void> {
 
 fileIn.addEventListener("change", () => { const f = fileIn.files?.[0]; if (f) void loadBitmap(f); });
 
+/** Shape the live viewfinder and its guides like the selected country's photo. */
+function syncCamFrame(): void {
+  camFrame.style.setProperty("--ar", `${spec.widthMm} / ${spec.heightMm}`);
+  camGuide.width = 340; camGuide.height = Math.round((340 * spec.heightMm) / spec.widthMm);
+  const ctx = camGuide.getContext("2d")!;
+  ctx.clearRect(0, 0, camGuide.width, camGuide.height);
+  drawGuides(ctx, spec, camGuide.width, camGuide.height);
+}
+
 function stopCam(): void {
   stream?.getTracks().forEach((t) => t.stop());
   stream = null; video.srcObject = null; camBox.hidden = true;
@@ -159,15 +169,20 @@ camBtn.addEventListener("click", async () => {
   if (!navigator.mediaDevices?.getUserMedia) { status.textContent = "Webcam is not available in this browser."; return; }
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1920 } }, audio: false });
-    video.srcObject = stream; camBox.hidden = false; status.textContent = "Camera on. Press Take snapshot.";
+    video.srcObject = stream;
+    video.classList.toggle("mirror", stream.getVideoTracks()[0]?.getSettings().facingMode !== "environment");
+    syncCamFrame(); camBox.hidden = false;
+    status.textContent = "Camera on. Line your face up with the oval, then press Take snapshot.";
   } catch { status.textContent = "Camera permission denied or unavailable."; }
 });
 camStop.addEventListener("click", stopCam);
 snap.addEventListener("click", async () => {
   if (!video.videoWidth) return;
+  // Capture exactly the region object-fit:cover shows; unmirrored on purpose.
+  const { sx, sy, sw, sh } = coverRect(video.videoWidth, video.videoHeight, spec.widthMm / spec.heightMm);
   const c = document.createElement("canvas");
-  c.width = video.videoWidth; c.height = video.videoHeight;
-  c.getContext("2d")!.drawImage(video, 0, 0);
+  c.width = sw; c.height = sh;
+  c.getContext("2d")!.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh);
   const blob = await canvasToBlob(c, "image/png");
   stopCam();
   await loadBitmap(blob);
@@ -207,7 +222,7 @@ reset.addEventListener("click", () => {
 autoBtn.addEventListener("click", applyAuto);
 bgOn.addEventListener("change", renderAll);
 
-country.addEventListener("change", () => { setSpec(); applyAuto(); });
+country.addEventListener("change", () => { setSpec(); syncCamFrame(); applyAuto(); });
 [paperSel, marginIn, gapIn, maxIn].forEach((el) => el.addEventListener("input", renderSheet));
 
 // exports
