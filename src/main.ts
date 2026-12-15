@@ -13,12 +13,14 @@ import { canvasToBlob, saveBlob } from "./lib/download";
 import { drawSheet } from "./lib/sheet";
 import { autoCrop, type FaceMetrics } from "./lib/autocrop";
 import { detectFace } from "./lib/face";
+import { cutOutPerson } from "./lib/background";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const country = $<HTMLSelectElement>("country"), specInfo = $("specInfo"), status = $("status");
 const fileIn = $<HTMLInputElement>("file"), camBtn = $("camBtn"), camBox = $("camBox");
 const video = $<HTMLVideoElement>("video"), snap = $("snap"), camStop = $("camStop");
 const edit = $<HTMLCanvasElement>("edit"), zoom = $<HTMLInputElement>("zoom"), rot = $<HTMLInputElement>("rot");
+const bgOn = $<HTMLInputElement>("bgOn"), bgMsg = $("bgMsg"), bgSwatch = $("bgSwatch");
 const autoBtn = $<HTMLButtonElement>("auto"), autoMsg = $("autoMsg");
 const rotOut = $("rotOut"), eyeHint = $("eyeHint"), reset = $("reset");
 const paperSel = $<HTMLSelectElement>("paper"), marginIn = $<HTMLInputElement>("margin");
@@ -33,6 +35,22 @@ let stream: MediaStream | null = null;
 let printUrl: string | null = null;
 let face: FaceMetrics | null = null;
 let loadId = 0;
+let cutout: HTMLCanvasElement | null = null; // person only, transparent elsewhere (same size as src)
+
+/** What to draw: the cutout when background replacement is on and ready, else the original. */
+const view = (): Source | null => (bgOn.checked && cutout ? cutout : src);
+
+async function runCutout(bmp: ImageBitmap, id: number): Promise<void> {
+  cutout = null; bgOn.disabled = true; bgOn.checked = false; bgMsg.textContent = "Preparing background removal on this device…";
+  try {
+    const c = await cutOutPerson(bmp);
+    if (id !== loadId) return;
+    cutout = c; bgOn.disabled = false; bgOn.checked = true; bgMsg.textContent = "";
+    renderAll();
+  } catch {
+    if (id === loadId) bgMsg.textContent = "Background removal is unavailable; the original background is kept.";
+  }
+}
 
 function syncControls(): void {
   zoom.value = String(st.zoom); rot.value = String(st.rot); rotOut.textContent = `${st.rot}°`;
@@ -71,13 +89,16 @@ function setSpec(): void {
   const eye = spec.eyeLineFromBottomMm ? `, eye line ${spec.eyeLineFromBottomMm[0]}-${spec.eyeLineFromBottomMm[1]} mm from bottom` : "";
   specInfo.textContent = `${spec.widthMm} × ${spec.heightMm} mm, head ${spec.headMinMm}-${spec.headMaxMm} mm${eye}, ${spec.dpi} DPI (${mmToPx(spec.widthMm, spec.dpi)} × ${mmToPx(spec.heightMm, spec.dpi)} px).`;
   eyeHint.textContent = spec.eyeLineFromBottomMm ? " and eyes in the blue band" : "";
+  bgSwatch.style.background = spec.background;
+  bgSwatch.title = spec.background === "#ffffff" ? "White" : "Light grey";
+  $("bgName").textContent = spec.background === "#ffffff" ? "white" : "light grey";
   edit.width = PREVIEW_W; edit.height = previewH();
   renderAll();
 }
 
 function renderEdit(): void {
   const ctx = edit.getContext("2d")!;
-  if (src) drawCrop(ctx, src, st, edit.width, edit.height, spec.background);
+  if (src) drawCrop(ctx, view()!, st, edit.width, edit.height, spec.background);
   else { ctx.fillStyle = "#ccc"; ctx.fillRect(0, 0, edit.width, edit.height); }
   drawGuides(ctx, spec, edit.width, edit.height);
 }
@@ -87,7 +108,7 @@ function renderPhoto(): HTMLCanvasElement | null {
   const c = document.createElement("canvas");
   c.width = mmToPx(spec.widthMm, spec.dpi);
   c.height = mmToPx(spec.heightMm, spec.dpi);
-  drawCrop(c.getContext("2d")!, src, st, c.width, c.height, spec.background);
+  drawCrop(c.getContext("2d")!, view()!, st, c.width, c.height, spec.background);
   return c;
 }
 
@@ -120,7 +141,9 @@ async function loadBitmap(blob: Blob): Promise<void> {
     zoom.value = "1"; rot.value = "0"; rotOut.textContent = "0°";
     status.textContent = `Loaded photo (${bmp.width} × ${bmp.height}).`;
     renderAll();
-    void runDetect(bmp, ++loadId);
+    const id = ++loadId;
+    void runDetect(bmp, id);
+    void runCutout(bmp, id);
   } catch {
     status.textContent = "Could not read that image.";
   }
@@ -182,6 +205,7 @@ reset.addEventListener("click", () => {
   st = initialState(src); syncControls(); autoMsg.textContent = ""; renderAll();
 });
 autoBtn.addEventListener("click", applyAuto);
+bgOn.addEventListener("change", renderAll);
 
 country.addEventListener("change", () => { setSpec(); applyAuto(); });
 [paperSel, marginIn, gapIn, maxIn].forEach((el) => el.addEventListener("input", renderSheet));
