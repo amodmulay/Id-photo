@@ -36,7 +36,11 @@ button:disabled{opacity:.5;cursor:default}
 .editor{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:1.25rem;align-items:start}
 @media(max-width:640px){.editor{grid-template-columns:1fr}}
 #edit{width:100%;max-width:340px;touch-action:none;border:1px solid var(--fg);cursor:grab;background:#8a8880}
-#video{width:100%;max-width:480px;background:#000}
+.camframe{--ar:35/45;position:relative;width:min(100%,340px,calc(62svh * (var(--ar))));aspect-ratio:var(--ar);overflow:hidden;background:#000;border:1px solid var(--fg);margin:.25rem 0}
+@supports not (height:1svh){.camframe{width:min(100%,340px,calc(62vh * (var(--ar))))}}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#video.mirror{transform:scaleX(-1)}
+#camGuide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #sheet{max-width:100%;height:auto;border:1px solid var(--fg);background:#fff;margin:.5rem 0 .75rem}
 .count{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
 footer{max-width:40rem;margin:0 auto;padding:1rem 1.25rem calc(2rem + env(safe-area-inset-bottom));border-top:2px solid var(--fg);color:var(--mut);font-size:.9rem}
