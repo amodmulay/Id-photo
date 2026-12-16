@@ -53,3 +53,4 @@ footer{max-width:40rem;margin:0 auto;padding:1rem 1.25rem calc(2rem + env(safe-a
 }
 .chk{display:flex;align-items:center;gap:.5rem;text-transform:none;letter-spacing:0}
 .swatch{display:inline-block;width:1rem;height:1rem;border:1px solid var(--fg)}
+footer a{color:inherit;text-underline-offset:.15em}
