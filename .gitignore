@@ -1,3 +1,5 @@
 node_modules
 dist
 public/mediapipe/wasm
+public/licenses/*.txt
+!public/licenses/THIRD_PARTY_NOTICES.txt

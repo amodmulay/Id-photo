@@ -25,3 +25,9 @@ npm run build    # type-check + production build to dist/
 ## Automatic face alignment (Phase 2)
 
 Uploading or snapping a photo runs MediaPipe Face Landmarker locally (WASM, CPU/WebGL) and sets zoom, rotation and position so the head size and eye line match the selected country's spec. Manual pan/zoom/rotate still works as an adjustment, and "Auto-align face" re-applies it. The model (`public/mediapipe/face_landmarker.task`, Apache-2.0) is committed; the WASM runtime is copied from `node_modules` into `public/mediapipe/wasm` by `scripts/copy-wasm.mjs` before dev/build. Nothing is fetched from external hosts (the CSP only allows `'self'` plus `wasm-unsafe-eval`).
+
+## Licences and third-party notices
+
+The app redistributes MediaPipe Tasks Vision (Apache-2.0, with bundled third-party components listed in its NOTICE), the MediaPipe face landmarker and selfie segmenter models (Apache-2.0 per Google's model cards) and the Literata font (SIL OFL 1.1). `scripts/copy-wasm.mjs` copies their licence and NOTICE files into `public/licenses/` before every dev/build, and the page footer links to `licenses/THIRD_PARTY_NOTICES.txt`. Keep that file up to date when adding a dependency, model or font.
+
+MediaPipe Tasks Vision 1.x tries to POST usage metrics to `odml.pa.googleapis.com` (see its NOTICE). The CSP's `connect-src 'self'` blocks this, and `src/csp.test.ts` fails if the CSP is loosened. If you ever relax the CSP, Google's terms make you responsible for getting users' consent to that data collection.
