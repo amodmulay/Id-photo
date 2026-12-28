@@ -13,7 +13,7 @@ import { canvasToBlob, saveBlob } from "./lib/download";
 import { drawSheet } from "./lib/sheet";
 import { autoCrop, type FaceMetrics } from "./lib/autocrop";
 import { detectFace } from "./lib/face";
-import { cutOutPerson } from "./lib/background";
+import { cutOutPerson, DEFAULT_CLEARANCE, type Cutout } from "./lib/background";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const country = $<HTMLSelectElement>("country"), specInfo = $("specInfo"), status = $("status");
@@ -21,6 +21,7 @@ const fileIn = $<HTMLInputElement>("file"), camBtn = $("camBtn"), camBox = $("ca
 const video = $<HTMLVideoElement>("video"), snap = $("snap"), camStop = $("camStop");
 const camFrame = $<HTMLDivElement>("camFrame"), camGuide = $<HTMLCanvasElement>("camGuide");
 const edit = $<HTMLCanvasElement>("edit"), zoom = $<HTMLInputElement>("zoom"), rot = $<HTMLInputElement>("rot");
+const bgClear = $<HTMLInputElement>("bgClear"), bgClearOut = $("bgClearOut");
 const bgOn = $<HTMLInputElement>("bgOn"), bgMsg = $("bgMsg"), bgSwatch = $("bgSwatch");
 const autoBtn = $<HTMLButtonElement>("auto"), autoMsg = $("autoMsg");
 const rotOut = $("rotOut"), eyeHint = $("eyeHint"), reset = $("reset");
@@ -36,17 +37,26 @@ let stream: MediaStream | null = null;
 let printUrl: string | null = null;
 let face: FaceMetrics | null = null;
 let loadId = 0;
+let cutter: Cutout | null = null;
 let cutout: HTMLCanvasElement | null = null; // person only, transparent elsewhere (same size as src)
+let clearRaf = 0;
+
+function rebuildCutout(): void {
+  bgClearOut.textContent = bgClear.value;
+  if (!cutter) return;
+  cancelAnimationFrame(clearRaf);
+  clearRaf = requestAnimationFrame(() => { cutout = cutter!.render(parseFloat(bgClear.value)); renderAll(); });
+}
 
 /** What to draw: the cutout when background replacement is on and ready, else the original. */
 const view = (): Source | null => (bgOn.checked && cutout ? cutout : src);
 
 async function runCutout(bmp: ImageBitmap, id: number): Promise<void> {
-  cutout = null; bgOn.disabled = true; bgOn.checked = false; bgMsg.textContent = "Preparing background removal on this device…";
+  cutter = null; cutout = null; bgClear.disabled = true; bgOn.disabled = true; bgOn.checked = false; bgMsg.textContent = "Preparing background removal on this device…";
   try {
     const c = await cutOutPerson(bmp);
     if (id !== loadId) return;
-    cutout = c; bgOn.disabled = false; bgOn.checked = true; bgMsg.textContent = "";
+    cutter = c; cutout = c.render(parseFloat(bgClear.value)); bgClear.disabled = false; bgOn.disabled = false; bgOn.checked = true; bgMsg.textContent = "";
     renderAll();
   } catch {
     if (id === loadId) bgMsg.textContent = "Background removal is unavailable; the original background is kept.";
@@ -221,6 +231,8 @@ reset.addEventListener("click", () => {
 });
 autoBtn.addEventListener("click", applyAuto);
 bgOn.addEventListener("change", renderAll);
+bgClear.addEventListener("input", () => { bgOn.checked = true; rebuildCutout(); });
+bgClear.value = String(DEFAULT_CLEARANCE); bgClearOut.textContent = bgClear.value;
 
 country.addEventListener("change", () => { setSpec(); syncCamFrame(); applyAuto(); });
 [paperSel, marginIn, gapIn, maxIn].forEach((el) => el.addEventListener("input", renderSheet));

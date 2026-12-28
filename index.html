@@ -46,6 +46,9 @@
         <button id="auto" type="button" disabled>Auto-align face</button>
         <button id="reset" type="button" class="sec">Reset</button>
         <label class="chk"><input id="bgOn" type="checkbox" disabled /> Replace background with <span id="bgName">white</span> <span id="bgSwatch" class="swatch"></span></label>
+        <label for="bgClear">Background clearance <output id="bgClearOut">50</output></label>
+        <input id="bgClear" type="range" min="0" max="100" step="1" value="50" disabled />
+        <p class="hint">Raise to clear more of the background and trim the edge; lower if parts of hair or shoulders are cut off.</p>
         <p id="bgMsg" class="hint" role="status" aria-live="polite"></p>
         <p id="autoMsg" class="hint" role="status" aria-live="polite"></p>
         <p class="hint">Faces are aligned automatically; fine-tune below. Drag to pan, scroll or use the slider to zoom. Align the face inside the oval, crown and chin on the lines<span id="eyeHint"></span>.</p>
