@@ -53,21 +53,25 @@ export function drawGuides(ctx: CanvasRenderingContext2D, spec: CountrySpec, w: 
   const k = w / spec.widthMm; // px per mm
   const g = guideGeometry(spec);
   ctx.save();
-  ctx.lineWidth = Math.max(1, w / 250);
-  ctx.strokeStyle = "rgba(255,0,80,.9)";
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  ctx.ellipse(w / 2, ((g.crown + g.chin) / 2) * k, g.head * 0.38 * k, (g.head / 2) * k, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([6, 4]);
-  for (const y of [g.crown, g.chin]) {
-    ctx.beginPath(); ctx.moveTo(0, y * k); ctx.lineTo(w, y * k); ctx.stroke();
-  }
   if (spec.eyeLineFromBottomMm) {
     const [lo, hi] = spec.eyeLineFromBottomMm;
     const y0 = (spec.heightMm - hi) * k, y1 = (spec.heightMm - lo) * k;
-    ctx.fillStyle = "rgba(0,120,255,.22)";
+    ctx.fillStyle = "rgba(47,91,255,.14)";
     ctx.fillRect(0, y0, w, y1 - y0);
+  }
+  const lw = Math.max(1, w / 220);
+  // a light underlay first, then the accent line, so guides read on any photo
+  for (const [width, colour] of [[lw * 2.5, "rgba(255,255,255,.6)"], [lw, "rgba(47,91,255,.95)"]] as const) {
+    ctx.lineWidth = width;
+    ctx.strokeStyle = colour;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.ellipse(w / 2, ((g.crown + g.chin) / 2) * k, g.head * 0.38 * k, (g.head / 2) * k, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([w / 55, w / 85]);
+    for (const y of [g.crown, g.chin]) {
+      ctx.beginPath(); ctx.moveTo(0, y * k); ctx.lineTo(w, y * k); ctx.stroke();
+    }
   }
   ctx.restore();
   void h;

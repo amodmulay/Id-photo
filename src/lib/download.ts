@@ -9,3 +9,19 @@ export function saveBlob(blob: Blob, name: string): void {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
+
+/** On touch devices offer the system share sheet (e.g. "Save image"); otherwise download. */
+export async function shareOrSave(blob: Blob, name: string): Promise<void> {
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare) {
+    const file = new File([blob], name, { type: blob.type });
+    if (navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return;
+      } catch (e) {
+        if ((e as Error).name === "AbortError") return; // user cancelled
+      }
+    }
+  }
+  saveBlob(blob, name);
+}
