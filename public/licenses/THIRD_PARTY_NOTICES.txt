@@ -1,5 +1,5 @@
-Third-party software, models and fonts in Private ID Photo Maker
-================================================================
+Third-party software, and models in ID Photo
+============================================
 
 This app runs entirely in your browser. It redistributes the components below,
 unmodified, under their own licences. The full licence texts are in this folder.
@@ -28,7 +28,3 @@ unmodified, under their own licences. The full licence texts are in this folder.
    -> mediapipe-tasks-vision-LICENSE.txt
    Source: https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite
    Model card: https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter
-
-4. Literata typeface (via @fontsource/literata)
-   Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)
-   Licence: SIL Open Font License 1.1 -> literata-OFL.txt
