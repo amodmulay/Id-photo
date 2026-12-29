@@ -11,7 +11,8 @@ The first launch shows a splash with the mascot Kiesel, and a flag in localStora
 ## Privacy guarantees
 
 - No backend, no analytics, no CDN, no external fonts. Everything runs in your browser.
-- Strict Content-Security-Policy meta tag (`default-src 'self'`, `connect-src 'self'`, ...) so the page cannot send data elsewhere.
+- Strict Content-Security-Policy meta tag (`default-src 'self'`, `connect-src 'self'`, ...) so the page cannot send data elsewhere, including by submitting a form.
+- `vercel.json` sends the same policy as a header and stops other sites from embedding the app. Change it together with the meta tag; `src/csp.test.ts` checks that they match. Another host needs the same headers configured.
 - Photos are held only in memory and never uploaded or stored.
 
 ## Develop
