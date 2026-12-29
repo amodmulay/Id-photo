@@ -1,4 +1,4 @@
-# ID Photo
+# Kiesel Snap
 
 A browser-only tool for making ID/passport photos: pick a country preset, choose a photo or use your camera, crop with guides, and export a print-ready sheet (JPEG/PNG at 300 DPI) or print it at true size.
 
@@ -6,7 +6,7 @@ A browser-only tool for making ID/passport photos: pick a country preset, choose
 
 One HTML document with three parts: start, adjust and print sheet. On wide screens it is an ordinary scrolling page (drop a photo anywhere to load it). At 760px and below it behaves like an app: one screen at a time, with a navigation bar and working back gesture, a full-screen camera, pinch to zoom, and saving through the system share sheet where the browser supports it. It uses the system font, follows the light/dark setting, and can be added to the home screen (web app manifest; there is no service worker, so it does not work offline).
 
-The first launch shows a splash with the mascot Kiesel, and a flag in localStorage (`id-photo:splash-seen`) remembers that it was dismissed; that flag is the only thing stored. The artwork, `public/kiesel.svg`, comes from the [kiesel-mascot](https://github.com/amodmulay/kiesel-mascot) design files.
+The first launch shows a splash with the mascot Kiesel, and a flag in localStorage (`id-photo:splash-seen`) remembers that it was dismissed; that flag is the only thing stored. The artwork, `public/kiesel.svg`, comes from the [kiesel-mascot](https://github.com/amodmulay/kiesel-mascot) design files. `public/kiesel-mark.svg` is the same pebble without its mouth, for small sizes; the app icons put it inside a viewfinder frame.
 
 ## Privacy guarantees
 

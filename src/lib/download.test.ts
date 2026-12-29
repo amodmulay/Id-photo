@@ -20,7 +20,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 describe("shareOrSave", () => {
   it("shares the file on touch devices", async () => {
     env();
-    await shareOrSave(blob, "a.png");
+    expect(await shareOrSave(blob, "a.png")).toBe(true);
     expect(share.mock.calls[0][0].files[0].name).toBe("a.png");
     expect(click).not.toHaveBeenCalled();
   });
@@ -28,7 +28,7 @@ describe("shareOrSave", () => {
   it("does nothing when the user cancels", async () => {
     env();
     share.mockRejectedValue(new DOMException("cancelled", "AbortError"));
-    await shareOrSave(blob, "a.png");
+    expect(await shareOrSave(blob, "a.png")).toBe(false);
     expect(click).not.toHaveBeenCalled();
   });
 
