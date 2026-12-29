@@ -1,7 +1,7 @@
 Third-party software, and models in ID Photo
 ============================================
 
-This app runs entirely in your browser. It redistributes the components below,
+This app processes photos entirely in your browser. It redistributes the components below,
 unmodified, under their own licences. The full licence texts are in this folder.
 
 1. MediaPipe Tasks Vision (JavaScript library and WebAssembly runtime)
@@ -14,7 +14,8 @@ unmodified, under their own licences. The full licence texts are in this folder.
    Source: https://github.com/google-ai-edge/mediapipe
    Privacy: the library tries to send usage metrics to Google
    (odml.pa.googleapis.com). This app's Content-Security-Policy blocks that
-   request, so nothing is sent.
+   request, so those metrics never reach Google. The app's own anonymous visit
+   counts are separate and described on its privacy page (privacy.html).
 
 2. MediaPipe Face Landmarker model (mediapipe/face_landmarker.task)
    Contains BlazeFace short range, Face Mesh V2 and Blendshape V2 models.
@@ -28,3 +29,11 @@ unmodified, under their own licences. The full licence texts are in this folder.
    -> mediapipe-tasks-vision-LICENSE.txt
    Source: https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite
    Model card: https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter
+
+4. supabase-js (used only by the private admin page, admin.html)
+   Including its auth-js, functions-js, postgrest-js, realtime-js and storage-js
+   packages, and iceberg-js. Copyright (c) 2020-2025 Supabase.
+   Licence: MIT -> supabase-js-LICENSE.txt
+   Contains the Phoenix JavaScript client, Copyright (c) 2014 Chris McCord.
+   Licence: MIT -> phoenix-LICENSE.txt
+   Source: https://github.com/supabase/supabase-js

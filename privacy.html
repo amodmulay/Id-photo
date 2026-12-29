@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Privacy · ID Photo</title>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />
+<link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+</head>
+<body>
+<main>
+  <a class="back" href="/">Back to ID Photo</a>
+  <h1>Privacy</h1>
+  <p class="lede">Your photo is never uploaded. We count how the app is used, anonymously and without cookies.</p>
+
+  <h2>Who is responsible</h2>
+  <!-- TODO(Amod): replace both marked placeholders before this goes live. -->
+  <p>Amod, <span class="todo">[full name and postal address: to be filled in]</span><br />
+    Email: <span class="todo">[contact email: to be filled in]</span></p>
+
+  <h2>Your photo</h2>
+  <p>Your photo is opened, cropped and given its new background by your own browser. It is held in memory only while the page is open.
+    The photo, your face and anything measured from them are never sent to us or to anyone else. If you save, share or print the result, that is up to you and your device.</p>
+
+  <h2>What we count</h2>
+  <p>The app is free, and we want to pay for it with advertising. For that, and to improve it, we need to know how much it is used. We count these steps, each at most once per visit:</p>
+  <ul>
+    <li>the app was opened</li>
+    <li>a photo was added</li>
+    <li>a result was saved or printed, and which kind: a sheet, a single photo or a print</li>
+  </ul>
+  <p>With each count we store only:</p>
+  <ul>
+    <li>the ID size chosen (such as "Schengen") and, for sheets and prints, the paper size</li>
+    <li>the country the connection comes from, as estimated by our hosting provider</li>
+    <li>the main language your browser asks for (such as "de")</li>
+    <li>the type of device: phone, tablet or computer</li>
+    <li>the time, rounded down to the hour</li>
+  </ul>
+
+  <h2>What we do not do</h2>
+  <ul>
+    <li>No cookies, and no ID for you, your device or your visit. We cannot tell whether two counts come from the same person.</li>
+    <li>No fingerprinting, and no IP address stored with the counts.</li>
+    <li>No advertising or analytics services from other companies. Advertisers only see totals, such as visits per month.</li>
+    <li>No selling of data, no profiles and no automated decisions.</li>
+  </ul>
+
+  <h2>Turn counting off</h2>
+  <label class="choice"><input id="countOn" type="checkbox" checked disabled />Count my visits anonymously</label>
+  <p id="countStatus" class="hint" role="status"></p>
+  <p>This applies to this browser. If your browser sends a "Global Privacy Control" or "Do Not Track" signal, we do not count you either.</p>
+
+  <h2>What is stored on your device</h2>
+  <p>One note that you have seen the welcome screen, and, only if you turn counting off, one note of that choice. Neither is used for statistics.
+    Both are needed for functions you use (§ 25 (2) no. 2 TDDDG). Clearing this site's data in your browser removes them.</p>
+
+  <h2>Hosting and recipients</h2>
+  <ul>
+    <li><strong>Vercel Inc.</strong> (USA) delivers the app and receives the counts. As with any website, it processes your IP address and technical request data to do so and to prevent abuse, and may keep them in server logs for a short time.</li>
+    <li><strong>Supabase Inc.</strong> (USA) stores the counts in a database in Frankfurt, Germany. It receives them from our server, not from your browser, so it does not receive your IP address.</li>
+  </ul>
+  <p>Both work for us as processors. Where data reaches the USA, this relies on the EU-US Data Privacy Framework or the EU's standard contractual clauses.</p>
+
+  <h2>Legal basis</h2>
+  <p>Delivering the app, securing it and counting its use rest on our legitimate interests (Art. 6 (1) (f) GDPR): running a free app safely, improving it, and showing advertisers how much it is used.
+    We do not ask for consent for the counts because they neither store information on your device nor read any stored there (§ 25 TDDDG), and are not linked to you.</p>
+
+  <h2>How long we keep it</h2>
+  <p>Counts are deleted automatically after 13 months. The notes on your device stay until you delete them.</p>
+
+  <h2>Your rights</h2>
+  <p><strong>You can object at any time to processing based on our legitimate interests (Art. 21 GDPR)</strong>, most simply with the switch above.
+    You also have the right to access, correct, delete or restrict your personal data and to receive a copy of it (Art. 15 to 18 and 20 GDPR). To use these rights, write to the address at the top.
+    Because the counts carry no identifier, we cannot find which ones, if any, came from you (Art. 11 GDPR).</p>
+  <p>You can complain to a data protection authority, for example the one where you live. You are not obliged to provide any data.</p>
+
+  <p class="hint">Last updated 29 December 2026</p>
+</main>
+<script type="module" src="/src/privacy.ts"></script>
+</body>
+</html>

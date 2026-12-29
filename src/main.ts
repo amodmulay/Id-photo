@@ -10,6 +10,7 @@ import { drawSheet } from "./lib/sheet";
 import { autoCrop, type FaceMetrics } from "./lib/autocrop";
 import { detectFace } from "./lib/face";
 import { cutOutPerson, DEFAULT_CLEARANCE, type Cutout } from "./lib/background";
+import { count } from "./lib/analytics";
 import { markSplashSeen, shouldShowSplash } from "./lib/splash";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -154,6 +155,7 @@ async function loadBitmap(blob: Blob): Promise<void> {
     document.body.classList.add("has-photo");
     renderAll();
     go("adjust");
+    count("photo", { size: spec.id });
     const id = ++loadId;
     void runDetect(bmp, id);
     void runCutout(bmp, id);
@@ -327,6 +329,10 @@ country.addEventListener("change", () => { setSpec(); syncCamFrame(); applyAuto(
 [paperSel, marginIn, gapIn, maxIn].forEach((el) => el.addEventListener("input", renderSheet));
 
 // exports
+function countExport(kind: "sheet" | "single" | "print", paper?: string): void {
+  count("finish", { size: spec.id });
+  count(kind, { size: spec.id, paper });
+}
 function fullSheet(): HTMLCanvasElement {
   const paper = currentPaper();
   const grid = computeGrid({
@@ -341,10 +347,12 @@ function fullSheet(): HTMLCanvasElement {
 $("dlSheet").addEventListener("click", async () => {
   const ext = fileType.value === "png" ? "png" : "jpg";
   const blob = await canvasToBlob(fullSheet(), ext === "png" ? "image/png" : "image/jpeg", 0.95);
-  await shareOrSave(blob, `sheet-${spec.id}-${paperSel.value}.${ext}`);
+  const paper = paperSel.value;
+  if (await shareOrSave(blob, `sheet-${spec.id}-${paper}.${ext}`)) countExport("sheet", paper);
 });
 $("dlOne").addEventListener("click", async () => {
-  const c = renderPhoto(); if (c) await shareOrSave(await canvasToBlob(c, "image/png"), `photo-${spec.id}.png`);
+  const c = renderPhoto(); if (!c) return;
+  if (await shareOrSave(await canvasToBlob(c, "image/png"), `photo-${spec.id}.png`)) countExport("single");
 });
 $("print").addEventListener("click", async () => {
   const paper = currentPaper();
@@ -356,12 +364,13 @@ $("print").addEventListener("click", async () => {
   let style = document.getElementById("pageStyle") as HTMLStyleElement | null;
   if (!style) { style = document.createElement("style"); style.id = "pageStyle"; document.head.appendChild(style); }
   style.textContent = `@page{size:${paper.widthMm}mm ${paper.heightMm}mm;margin:0}`;
-  printImg.onload = () => window.print();
+  printImg.onload = () => { countExport("print", paper.id); window.print(); };
   printImg.src = printUrl;
 });
 
 window.addEventListener("pagehide", stopCam);
 setSpec();
+count("visit");
 
 // first-launch splash: any way of closing it (button, Escape, Android back, backdrop) counts as seen
 splash.addEventListener("close", () => markSplashSeen(() => localStorage));

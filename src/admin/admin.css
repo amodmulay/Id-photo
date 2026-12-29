@@ -1,0 +1,96 @@
+/* Admin dashboard, ported from Fuelblick. Flat, calm, theme variables; one accent per section. Self-contained. */
+:root {
+  --bg: #EDEBE6; --text: #1C1C1A; --muted: #5E5C57; --rule: #C9C6BE;
+  --font-latin: 'Literata', Georgia, serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, 'Roboto Mono', Consolas, monospace;
+  --a1: #3E5C76; --a2: #5B6E3A; --a3: #8A5A2B; --a4: #6B4C7A; --a5: #2F6B66; --a6: #7A4E4E; --a7: #4D5A8A;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1E1E1C; --text: #CFCCC4; --muted: #8E8B84; --rule: #3B3A36;
+    --a1: #8FB0CC; --a2: #A9BC86; --a3: #D3A577; --a4: #B79CC6; --a5: #84BDB7; --a6: #CC9C9C; --a7: #9DA9D6;
+    color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+body { font-family: var(--font-latin); font-size: 16px; line-height: 1.5; -webkit-text-size-adjust: 100%; overflow-wrap: anywhere; }
+h1, h2 { font-weight: 500; margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.screen { min-height: 100dvh; padding: calc(1.5rem + env(safe-area-inset-top)) calc(1.25rem + env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) calc(1.25rem + env(safe-area-inset-left)); }
+.admin-measure { max-width: 60rem; margin: 0 auto; }
+.brand-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.brand { font-size: 1.8rem; margin: 0.25rem 0 1.25rem; letter-spacing: 0.01em; }
+.brand-row .btn { flex: none; white-space: nowrap; margin-top: 0.35rem; }
+.sec { font-size: 1.1rem; margin: 1.25rem 0 0.75rem; }
+
+.btn { font: inherit; font-size: 0.9rem; color: var(--text); background: transparent; border: 1px solid var(--rule); padding: 0.4rem 0.75rem; min-height: 38px; cursor: pointer; display: inline-flex; align-items: center; border-radius: 0; }
+.btn.solid { background: var(--text); color: var(--bg); border-color: var(--text); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); }
+.seg button { font: inherit; font-size: 0.9rem; color: var(--text); background: transparent; border: 0; border-right: 1px solid var(--rule); padding: 0.45rem 0.8rem; min-height: 38px; cursor: pointer; border-radius: 0; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+.small-seg button { min-height: 32px; font-size: 0.8rem; padding: 0.25rem 0.6rem; }
+.input { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--rule); padding: 0.55rem 0.7rem; width: 100%; min-width: 0; border-radius: 0; appearance: none; -webkit-appearance: none; }
+.input::placeholder { color: var(--muted); }
+.row-form { display: flex; gap: 0.5rem; max-width: 34em; }
+.row-form .input { flex: 1; }
+.row-form .btn { flex: none; }
+.notice { border: 1px solid var(--text); padding: 0.55rem 0.8rem; margin: 0.75rem 0 1rem; font-size: 0.9rem; }
+.notice.err { border-style: dashed; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 1.25rem 0 1rem; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-bottom: 1.25rem; }
+.asec { border-left: 3px solid var(--accent); padding: 0.2rem 0 0.4rem 1rem; margin: 0 0 2rem; min-width: 0; }
+.asec-h { color: var(--accent); font-size: 1.15rem; margin: 0 0 0.8rem; }
+.sub { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin: 1rem 0 0.4rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
+.tile { border: 1px solid var(--rule); padding: 0.6rem 0.7rem; }
+.tile-v { font-size: 1.5rem; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-top: 0.2rem; overflow-wrap: break-word; }
+.chart { margin: 0.5rem 0 0.75rem; }
+.chart svg { width: 100%; height: 160px; display: block; }
+.chart.heat svg { height: auto; max-width: 560px; }
+.chart .axis { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chart .line { stroke-width: 2; }
+.chart .line.main { stroke: var(--accent); }
+.chart .line.alt { stroke: var(--muted); stroke-width: 1.5; }
+.chart-axis { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.5rem; }
+.key { margin-right: 0.6rem; }
+.key::before { content: ''; display: inline-block; width: 0.9em; height: 2px; vertical-align: middle; margin-right: 0.3em; background: var(--muted); }
+.key.main::before { background: var(--accent); }
+.heat-t { font-size: 9px; fill: var(--muted); font-family: inherit; }
+.cell { fill: var(--rule); }
+.cell:not(.on) { fill-opacity: 0.35; } /* a CSS rule would override the per-cell opacity attribute */
+.cell.on { fill: var(--accent); }
+.bars { list-style: none; margin: 0 0 0.75rem; padding: 0; }
+.bars li { display: grid; grid-template-columns: minmax(6rem, 14rem) 1fr 3.5rem; gap: 0.6rem; align-items: center; padding: 0.15rem 0; font-size: 0.88rem; }
+.bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar { width: 100%; height: 10px; display: block; }
+.bar rect { fill: var(--accent); }
+.bar-val { text-align: right; font-variant-numeric: tabular-nums; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 1.5rem; }
+.grid2 > * { min-width: 0; }
+.table-wrap { overflow-x: auto; margin: 0.5rem 0 0.75rem; }
+.tbl { border-collapse: collapse; width: 100%; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { text-align: left; padding: 0.35rem 0.6rem 0.35rem 0; border-bottom: 1px solid var(--rule); }
+.tbl th { font-weight: 500; color: var(--muted); }
+.tbl td + td, .tbl th + th { text-align: right; }
+.summary { white-space: pre-wrap; font-family: inherit; font-size: 0.9rem; border: 1px solid var(--rule); padding: 0.8rem; margin: 0; }
+
+@media (max-width: 30rem) {
+  .seg:not(.small-seg) { display: flex; width: 100%; }
+  .seg:not(.small-seg) button { flex: 1 0 auto; padding-inline: 0.3rem; font-size: 0.8rem; }
+  .bars li { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 3rem; }
+  .chart-axis > span:nth-child(2) { order: 1; flex-basis: 100%; text-align: center; }
+  /* The heatmap scales down with the page, so its labels need more viewBox units. */
+  .heat-t { font-size: 14px; }
+}
+
+/* In columns the labels take less, so the bars keep some width. */
+.grid2 .bars li { grid-template-columns: minmax(0, 7rem) 1fr auto; }
