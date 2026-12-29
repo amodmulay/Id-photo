@@ -10,6 +10,7 @@ import { drawSheet } from "./lib/sheet";
 import { autoCrop, type FaceMetrics } from "./lib/autocrop";
 import { detectFace } from "./lib/face";
 import { cutOutPerson, DEFAULT_CLEARANCE, type Cutout } from "./lib/background";
+import { markSplashSeen, shouldShowSplash } from "./lib/splash";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const country = $<HTMLSelectElement>("country"), specInfo = $("specInfo"), status = $("status");
@@ -26,6 +27,7 @@ const paperSel = $<HTMLSelectElement>("paper"), marginIn = $<HTMLInputElement>("
 const gapIn = $<HTMLInputElement>("gap"), maxIn = $<HTMLInputElement>("max");
 const countEl = $("count"), sheet = $<HTMLCanvasElement>("sheet"), printImg = $<HTMLImageElement>("printImg");
 const btns = ["dlSheet", "dlOne", "print"].map((i) => $<HTMLButtonElement>(i));
+const splash = $<HTMLDialogElement>("splash"), splashGo = $("splashGo");
 
 let spec: CountrySpec = countries[0];
 let src: (Source & { close?: () => void }) | null = null;
@@ -178,6 +180,7 @@ document.addEventListener("drop", (e) => {
   const f = [...e.dataTransfer!.files].find((x) => x.type.startsWith("image/"));
   if (!f) { status.textContent = "That file is not an image."; return; }
   stopCam();
+  if (splash.open) splash.close();
   void loadBitmap(f);
 });
 
@@ -359,3 +362,9 @@ $("print").addEventListener("click", async () => {
 
 window.addEventListener("pagehide", stopCam);
 setSpec();
+
+// first-launch splash: any way of closing it (button, Escape, Android back, backdrop) counts as seen
+splash.addEventListener("close", () => markSplashSeen(() => localStorage));
+splashGo.addEventListener("click", () => splash.close());
+splash.addEventListener("click", (e) => { if (e.target === splash) splash.close(); });
+if (shouldShowSplash(() => localStorage)) splash.showModal();
