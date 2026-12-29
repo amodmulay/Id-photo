@@ -33,6 +33,10 @@ npm run build    # type-check + production build to dist/
 
 Choosing or taking a photo runs MediaPipe Face Landmarker locally (WASM, CPU/WebGL) and sets zoom, rotation and position so the head size and eye line match the selected country's spec. Manual pan/zoom/rotate still works as an adjustment, and "Auto-align" re-applies it. The model (`public/mediapipe/face_landmarker.task`, Apache-2.0) is committed; the WASM runtime is copied from `node_modules` into `public/mediapipe/wasm` by `scripts/copy-wasm.mjs` before dev/build. Nothing is fetched from external hosts (the CSP only allows `'self'` plus `wasm-unsafe-eval`).
 
+## Background replacement
+
+Off by default. Turning on "Replace background" segments the photo locally and fills behind the person with the preset's colour; until then the segmenter is not loaded. Each new photo starts with it off again.
+
 ## Licences and third-party notices
 
 The app redistributes MediaPipe Tasks Vision (Apache-2.0, with bundled third-party components listed in its NOTICE) and the MediaPipe face landmarker and selfie segmenter models (Apache-2.0 per Google's model cards). `scripts/copy-wasm.mjs` copies their licence and NOTICE files into `public/licenses/` before every dev/build, and the page footer links to `licenses/THIRD_PARTY_NOTICES.txt`. Keep that file up to date when adding a dependency or model.
