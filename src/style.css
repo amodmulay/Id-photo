@@ -380,7 +380,7 @@ canvas { display: block; }
   body.has-photo .actions > * { min-height: 44px; padding: 0 18px; }
   body.has-photo .actions { margin: 0 0 0 auto; }
   body.has-photo #chooseBtn { color: var(--ink); background: var(--surface); }
-  body.has-photo #status { order: 2; flex-basis: 100%; }
+  body.has-photo :is(#specNote, #status) { order: 2; flex-basis: 100%; }
   body:not(.has-photo) :is(#adjust, #print-sheet) { display: none; }
 
   /* adjust and print sheet: preview left, 320px of controls right */

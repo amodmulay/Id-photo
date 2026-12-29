@@ -1,6 +1,6 @@
 # Kiesel Snap
 
-A browser-only tool for making ID/passport photos: pick a country preset, choose a photo or use your camera, crop with guides, and export a print-ready sheet (JPEG/PNG at 300 DPI) or print it at true size.
+A browser-only tool for making ID, visa and passport photos: pick a preset, choose a photo or use your camera, crop with guides, and export a print-ready sheet (JPEG/PNG at 300 DPI) or print it at true size.
 
 ## Interface
 
@@ -27,7 +27,11 @@ npm run build    # type-check + production build to dist/
 ## Notes
 
 - Presets live in `src/specs/countries.json`. Verify against your issuing authority's current rules; the guides are an aid, not a compliance check.
-- US and India presets use exactly 2 in (50.8 mm), so six fit edge to edge on 4x6 in paper.
+- US, India visa and OCI presets use exactly 2 in (50.8 mm), so six fit edge to edge on 4x6 in paper.
+
+## Landing pages
+
+`src/pages/content.ts` holds the German and English copy, with the official sources each page relies on and the editing rules at the top. The Vite plugin in `vite.config.ts` renders it to plain HTML files (no JavaScript) plus `sitemap.xml`. Each page's button opens the app with its format chosen, as in `/?for=schengen`. The public address used in canonical links is `SITE` in `src/pages/render.ts` (also in `index.html` and `public/robots.txt`).
 
 ## Automatic face alignment (Phase 2)
 

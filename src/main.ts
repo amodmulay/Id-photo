@@ -4,7 +4,7 @@ import { papers } from "./layout/papers";
 import { computeGrid } from "./layout/grid";
 import { mmToPx } from "./layout/units";
 import { coverRect, drawCrop, drawGuides, initialState, pan, type CropState, type Source } from "./lib/crop";
-import { canvasToBlob, shareOrSave } from "./lib/download";
+import { canvasToBlob, jpegWithin, shareOrSave } from "./lib/download";
 import { sampleSvg } from "./lib/sample";
 import { drawSheet } from "./lib/sheet";
 import { autoCrop, type FaceMetrics } from "./lib/autocrop";
@@ -12,7 +12,7 @@ import { detectFace } from "./lib/face";
 import { cutOutPerson, DEFAULT_CLEARANCE, type Cutout } from "./lib/background";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const country = $<HTMLSelectElement>("country"), specInfo = $("specInfo"), status = $("status");
+const country = $<HTMLSelectElement>("country"), specInfo = $("specInfo"), specNote = $("specNote"), status = $("status");
 const fileIn = $<HTMLInputElement>("file"), camBtn = $("camBtn"), camBox = $<HTMLDialogElement>("camBox");
 const video = $<HTMLVideoElement>("video"), snap = $("snap"), camStop = $("camStop");
 const sample = $("sample"), fileType = $<HTMLSelectElement>("fileType");
@@ -163,6 +163,9 @@ async function runDetect(bmp: ImageBitmap, id: number): Promise<void> {
 countries.forEach((c) => country.add(new Option(c.name, c.id)));
 papers.forEach((p) => paperSel.add(new Option(p.name, p.id)));
 paperSel.value = "a4";
+// landing pages link here with the format already chosen, e.g. /?for=schengen
+const wanted = new URLSearchParams(location.search).get("for");
+if (countries.some((c) => c.id === wanted)) country.value = wanted!;
 
 const PREVIEW_W = 680;
 const previewH = () => Math.round((PREVIEW_W * spec.heightMm) / spec.widthMm);
@@ -172,13 +175,14 @@ function setSpec(): void {
   const eyes = spec.eyeLineFromBottomMm;
   const facts: [string, string][] = [["Size", `${spec.widthMm} × ${spec.heightMm} mm`], ["Head height", `${spec.headMinMm}–${spec.headMaxMm} mm`]];
   if (eyes) facts.push(["Eyes from bottom", `${eyes[0]}–${eyes[1]} mm`]);
-  facts.push([`At ${spec.dpi} DPI`, `${mmToPx(spec.widthMm, spec.dpi)} × ${mmToPx(spec.heightMm, spec.dpi)} px`]);
+  facts.push([spec.dpi === 300 ? "At 300 DPI" : "Digital size", `${mmToPx(spec.widthMm, spec.dpi)} × ${mmToPx(spec.heightMm, spec.dpi)} px`]);
   specInfo.replaceChildren(...facts.map(([name, value]) => {
     const row = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
     dt.textContent = name; dd.textContent = value;
     row.append(dt, dd);
     return row;
   }));
+  specNote.textContent = spec.note ?? "";
   eyeHint.textContent = spec.eyeLineFromBottomMm ? " and eyes in the blue band" : "";
   bgSwatch.style.background = spec.background;
   $("bgName").textContent = spec.background === "#ffffff" ? "White" : "Light grey";
@@ -404,6 +408,10 @@ bgClear.addEventListener("input", rebuildCutout);
 bgClear.value = String(DEFAULT_CLEARANCE); syncClearance();
 
 country.addEventListener("change", () => { setSpec(); syncCamFrame(); applyAuto(); });
+// each paper brings its own margin until the user sets one
+let ownMargin = false;
+marginIn.addEventListener("input", () => { ownMargin = true; });
+paperSel.addEventListener("input", () => { if (!ownMargin) marginIn.value = String(currentPaper().marginMm); });
 [paperSel, marginIn, gapIn, maxIn].forEach((el) => el.addEventListener("input", renderSheet));
 
 // exports
@@ -415,7 +423,7 @@ function fullSheet(): HTMLCanvasElement {
     maxCopies: parseInt(maxIn.value, 10) > 0 ? parseInt(maxIn.value, 10) : undefined,
   });
   const c = document.createElement("canvas");
-  drawSheet(c, paper.widthMm, paper.heightMm, spec, grid, renderPhoto(), spec.dpi);
+  drawSheet(c, paper.widthMm, paper.heightMm, spec, grid, renderPhoto(), Math.min(spec.dpi, 300));
   return c;
 }
 /** Save a file, then say so. */
@@ -432,8 +440,8 @@ $("dlSheet").addEventListener("click", () => {
     `sheet-${spec.id}-${paperSel.value}.${ext}`, "Your sheet is ready. Print it at 100% scale to keep the true size.");
 });
 $("dlOne").addEventListener("click", () => {
-  const c = renderPhoto();
-  if (c) void save(() => canvasToBlob(c, "image/png"), `photo-${spec.id}.png`, "Your photo is ready.");
+  const c = renderPhoto(), png = fileType.value === "png";
+  if (c) void save(() => (png ? canvasToBlob(c, "image/png") : jpegWithin(c, spec.maxKb)), `photo-${spec.id}.${png ? "png" : "jpg"}`, "Your photo is ready.");
 });
 $("print").addEventListener("click", async () => {
   const paper = currentPaper();

@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { topics } from "./content";
+import { renderAll, sitemap } from "./render";
+
+const files = renderAll("", "default-src 'self'");
+const pages = topics.flatMap((t) => [t.de, t.en]);
+
+describe("landing pages", () => {
+  it("exist in both languages at the paths from issue 14", () => {
+    for (const p of ["visum-foto", "us-visa-foto-2x2", "indien-passfoto", "fuehrerschein-foto", "bewerbungsfoto", "passbild-35x45"]) expect(files.has(`${p}.html`)).toBe(true);
+    expect(files.size).toBe(topics.length * 2);
+  });
+  it("only link to pages that exist", () => {
+    const known = new Set(["/", ...pages.map((p) => p.path)]);
+    for (const html of files.values()) for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) expect(known).toContain(href.replace(/\?.*/, ""));
+    for (const p of pages) expect(sitemap()).toContain(p.path);
+  });
+  it("say up front that German passport, ID card and eAT photos are not covered", () => {
+    for (const id of ["home", "visa", "licence", "passbild"]) {
+      const t = topics.find((x) => x.id === id)!;
+      expect(t.de.notice).toMatch(/Reisepass, Personalausweis.*eAT.*nicht angenommen/);
+      expect(t.en.notice).toMatch(/German passport, Personalausweis.*eAT.*not accepted/);
+    }
+  });
+  it("have a title, description and unique h1, and answer the upload question", () => {
+    expect(new Set(pages.map((p) => p.h1)).size).toBe(pages.length);
+    for (const p of pages) {
+      expect(p.title.length).toBeLessThanOrEqual(80);
+      expect(p.description.length).toBeLessThanOrEqual(165);
+      expect(p.faq.some(([q]) => /hochgeladen|uploaded/.test(q))).toBe(true);
+    }
+  });
+});
