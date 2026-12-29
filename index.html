@@ -18,13 +18,13 @@
 <body data-screen="start">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <h1><img class="mark" src="/kiesel-mark.svg" alt="" width="32" height="25" />Kiesel Snap</h1>
+  <h1><!--kiesel:content-->Kiesel Snap</h1>
   <p role="note">Your photo never leaves this device</p>
 </header>
 <main id="main">
   <section id="start" aria-labelledby="startH">
     <div class="bar">
-      <h2 id="startH" tabindex="-1"><span class="d">ID photos, made on your device</span><span class="m"><img class="mark" src="/kiesel-mark.svg" alt="" width="32" height="25" />Kiesel Snap</span></h2>
+      <h2 id="startH" tabindex="-1"><span class="d">ID photos, made on your device</span><span class="m"><!--kiesel:content-->Kiesel Snap</span></h2>
       <button type="button" class="bar-action" data-go="adjust">Continue</button>
     </div>
     <div id="sample" class="sample" aria-hidden="true"></div>
@@ -54,7 +54,7 @@
     <div class="workspace">
       <div class="stage">
         <canvas id="edit" tabindex="0" aria-label="Crop preview. Drag to move the photo, pinch to zoom; arrow keys nudge; plus and minus zoom."></canvas>
-        <p id="busy" class="busy" role="status" hidden><img src="/kiesel-mark.svg" alt="" width="28" height="22" /><span id="busyText"></span></p>
+        <p id="busy" class="busy" role="status" hidden><!--kiesel:thinking--><span id="busyText"></span></p>
       </div>
       <div class="panel" data-tab="position">
         <div class="messages">
@@ -125,21 +125,15 @@
     <button id="snap" type="button" aria-label="Take photo"></button>
   </div>
 </dialog>
-<dialog id="splash" aria-labelledby="splashH">
+<dialog id="splash" open tabindex="-1" aria-labelledby="splashName" aria-describedby="splashText">
   <div class="splash-body">
-    <div class="portrait"><img src="/kiesel.svg" alt="Kiesel, a smiling pebble" width="240" height="188" /></div>
-    <h2 id="splashH" tabindex="-1" autofocus>Hi, I'm Kiesel</h2>
-    <p class="splash-lede">Welcome to Kiesel Snap. I'll help you make an ID photo that never leaves this device.</p>
-    <ul>
-      <li><strong>Private.</strong> Everything runs in your browser. No uploads, no account.</li>
-      <li><strong>The right size.</strong> Pick a country and I'll line up your face to its passport or visa format.</li>
-      <li><strong>A plain background.</strong> If you want, I can swap what's behind you for white or light grey.</li>
-      <li><strong>Ready to print.</strong> Copies are laid out on one sheet, at true size.</li>
-    </ul>
+    <p id="splashText">Hi, I'm Kiesel! Give me a photo and I'll size it for your passport, visa or ID, without it ever leaving this device.</p>
+    <div class="splash-kiesel"><!--kiesel:happy--><span aria-hidden="true"></span></div>
+    <button id="splashGo" type="button" class="primary">Start</button>
   </div>
-  <div class="splash-foot"><button id="splashGo" type="button" class="primary">Get started</button></div>
+  <p id="splashName">Kiesel Snap</p>
 </dialog>
-<div id="drop" aria-hidden="true"><img src="/kiesel.svg" alt="" width="120" height="94" /><p>Drop your photo here</p></div>
+<div id="drop" aria-hidden="true"><!--kiesel:content--><p>Drop your photo here</p></div>
 <p id="toast" role="status" aria-live="polite"></p>
 <img id="printImg" alt="Print sheet" />
 <footer>No uploads, no tracking. All processing happens in your browser. <a href="licenses/THIRD_PARTY_NOTICES.txt">Open-source licences</a></footer>

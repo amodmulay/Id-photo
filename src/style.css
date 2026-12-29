@@ -14,6 +14,8 @@
   --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   --silhouette: #d6d6d6;
   --accent: #2f5bff;
+  --kiesel: #1c1c1a;
+  --kiesel-face: #fff;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -28,6 +30,8 @@
     --lift: 0 1px 2px rgba(0, 0, 0, 0.5);
     --silhouette: #3d3d3d;
     --accent: #7d98ff;
+    --kiesel: #edebe6;
+    --kiesel-face: #1c1c1a;
     color-scheme: dark;
   }
 }
@@ -54,7 +58,13 @@ h2:focus { outline: none; }
 .skip:focus { left: 8px; top: 8px; z-index: 10; padding: 8px 12px; background: var(--bg); }
 .hint { color: var(--mut); font-size: 14px; }
 .hint:empty { display: none; }
-.mark { flex: none; display: block; height: auto; }
+
+/* Kiesel, in ink and paper only. Never below 16px wide, and it only moves on the opening screen. */
+.kiesel { flex: none; display: block; width: 40px; height: auto; }
+.kiesel-body, .kiesel-dot { stroke: none; }
+.kiesel-body { fill: var(--kiesel); }
+.kiesel-dot { fill: var(--kiesel-face); }
+.kiesel-line { fill: none; stroke: var(--kiesel-face); }
 h1, .bar h2 .m { display: flex; align-items: center; gap: 10px; }
 
 /* what the chosen format asks for */
@@ -179,7 +189,7 @@ canvas { display: block; }
 #sheet { background: #fff; box-shadow: var(--lift); }
 .stage { position: relative; background: var(--surface); }
 
-/* Kiesel keeps you company while the models run */
+/* shown while the on-device models run */
 .busy {
   position: absolute;
   left: 50%;
@@ -200,7 +210,6 @@ canvas { display: block; }
   animation: fade 0.25s;
 }
 .busy[hidden] { display: none; }
-.busy img { animation: hop 0.9s infinite; }
 
 /* short confirmation after saving */
 #toast {
@@ -234,12 +243,12 @@ canvas { display: block; }
 .sample .dim { fill: none; stroke: var(--mut); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .sample text { fill: var(--mut); text-anchor: middle; }
 
-.bar svg { width: 10px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+.bar .back svg { width: 10px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; }
 
 /* camera dialog */
 #camBox { padding: 0; border: 0; color: #fff; background: #000; }
 #camBox[open] { display: flex; flex-direction: column; }
-#camBox::backdrop, #splash::backdrop { background: rgba(0, 0, 0, 0.6); }
+#camBox::backdrop { background: rgba(0, 0, 0, 0.6); }
 .camstage { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
 .camframe {
   --ar: 35 / 45;
@@ -264,36 +273,52 @@ canvas { display: block; }
   box-shadow: inset 0 0 0 3px #000;
 }
 
-/* splash: first-launch intro with Kiesel; shares the camera dialog's backdrop */
-#splash { padding: 0; border: 0; color: var(--ink); background: var(--bg); }
-#splash[open] { display: flex; flex-direction: column; }
-.splash-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
-.splash-body > * { flex: none; }
-#splash[open] { animation: fade 0.25s; }
-#splash .portrait img { animation: settle 0.6s 0.1s var(--ease) backwards; }
-.splash-foot { flex: none; }
-/* the app's ID-photo frame (35:45); the pebble is 74% of its width, centred */
-.portrait {
-  --w: 140px;
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--w);
-  aspect-ratio: 35 / 45;
-  margin-inline: auto;
-  background: var(--surface);
+/* opening screen: Intro.tsx from the mascot repo, paper in light and dark mode alike */
+#splash {
+  --ink: #1c1c1a;
+  --bg: #edebe6;
+  --kiesel: #1c1c1a;
+  --kiesel-face: #edebe6;
+  color-scheme: light;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+  border: 0;
+  overflow-y: auto;
+  color: var(--ink);
+  background: var(--bg);
+  outline: none;
 }
-.portrait img { display: block; width: 74%; height: auto; }
-/* alignment guides touching the top and bottom of the pebble: 0.74 * 75.28 / 96.16 / 2 = 0.2897 of the width */
-.portrait::before, .portrait::after { content: ""; position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--accent); }
-.portrait::before { top: calc(50% - var(--w) * 0.2897); }
-.portrait::after { bottom: calc(50% - var(--w) * 0.2897); }
-.splash-body h2 { margin-top: 24px; font-size: 28px; letter-spacing: -0.02em; text-align: center; }
-.splash-lede { margin-top: 6px; color: var(--mut); text-align: center; text-wrap: balance; }
-.splash-body ul { margin: 24px 0 0; padding: 0; list-style: none; }
-.splash-body li { padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; color: var(--mut); }
-.splash-body li strong { color: var(--ink); font-weight: 600; }
-#splashGo { width: 100%; }
+#splash[open] { display: flex; flex-direction: column; align-items: center; }
+.splash-body { flex: none; display: flex; flex-direction: column; align-items: center; gap: 32px; margin: auto 0; }
+#splashText { max-width: 384px; padding: 16px 24px; border-radius: 24px; font-size: 18px; text-align: center; text-wrap: balance; background: #fff; }
+.splash-kiesel { flex: none; display: flex; flex-direction: column; align-items: center; margin-top: 40px; }
+.splash-kiesel .kiesel { width: 176px; transform-origin: bottom; }
+.splash-kiesel span { width: 112px; height: 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.15); }
+#splashGo { flex: none; min-height: 44px; padding: 0 32px; border-radius: 4px; font-size: 14px; font-weight: 700; color: #fff; }
+#splashName { font-size: 30px; font-weight: 700; letter-spacing: -0.025em; }
+@media (max-height: 35rem) { .splash-body { flex-direction: row; } }
+@media (prefers-reduced-motion: no-preference) {
+  .splash-kiesel .kiesel { animation: kiesel-bounce 1.1s infinite; }
+  .splash-kiesel span { animation: kiesel-shadow 1.1s infinite; }
+}
+/* The opening screen. Kiesel squashes on landing and slows down at the top. */
+@keyframes kiesel-bounce {
+  0%, 100% { transform: scale(1.08, 0.9); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  12% { transform: scale(0.97, 1.04); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  50% { transform: translateY(-3.5rem); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+}
+
+@keyframes kiesel-shadow {
+  0%, 100% { transform: scaleX(1.05); animation-timing-function: ease-out; }
+  50% { transform: scaleX(0.6); opacity: 0.5; animation-timing-function: ease-in; }
+}
 
 /* print: only the sheet image, at its true size */
 #printImg { display: none; }
@@ -522,7 +547,7 @@ canvas { display: block; }
   .more button { width: 100%; border-radius: 0; background: none; font-weight: 400; justify-content: flex-start; }
 
   /* camera: full screen */
-  #camBox, #splash {
+  #camBox {
     width: 100%;
     height: 100%;
     max-width: none;
@@ -530,15 +555,6 @@ canvas { display: block; }
     margin: 0;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  /* splash: centred when there is room, scrolls from the top when short */
-  .splash-body { padding: 24px 20px 0; }
-  .splash-body > :first-child { margin-top: auto; }
-  .splash-body > :last-child { margin-bottom: auto; }
-  .portrait { --w: 112px; }
-  .splash-body h2 { margin-top: 16px; }
-  .splash-body ul { margin-top: 16px; }
-  .splash-foot { padding: 12px 16px; }
-  #splashGo { min-height: 50px; }
 
   #toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
   .busy { bottom: 16px; }
@@ -548,8 +564,6 @@ canvas { display: block; }
   body[data-dir="back"] main > section { animation: slide-back 0.28s var(--ease); }
 }
 @keyframes fade { from { opacity: 0; } }
-@keyframes settle { from { opacity: 0; transform: translateY(-14px) rotate(-6deg); } }
-@keyframes hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-5px) rotate(-6deg); } }
 @keyframes slide-forward { from { opacity: 0; transform: translateX(24px); } }
 @keyframes slide-back { from { opacity: 0; transform: translateX(-24px); } }
 
@@ -557,9 +571,6 @@ canvas { display: block; }
 @media not all and (max-width: 760px) {
   #camBox { width: min(480px, 92vw); height: min(720px, 92vh); border-radius: 20px; }
   .camstage { margin: 16px 16px 0; }
-  #splash { width: min(420px, 92vw); max-height: 92vh; border-radius: 20px; }
-  .splash-body { padding: 32px 32px 0; }
-  .splash-foot { padding: 20px 32px 32px; }
 }
 
 /* file drag over the page */
@@ -579,6 +590,7 @@ body.dragging #drop {
   pointer-events: none;
   animation: fade 0.15s;
 }
+#drop .kiesel { width: 120px; }
 #drop::after { content: ""; position: absolute; inset: 16px; border: 2px dashed var(--mut); border-radius: 20px; }
 
 @media (prefers-reduced-motion: reduce) {
