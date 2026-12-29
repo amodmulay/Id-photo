@@ -4,7 +4,9 @@
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Kiesel Snap</title>
+<title>Kiesel Snap: visa, licence and ID photos made in your browser</title>
+<meta name="description" content="Crop a photo to visa, driving licence, CV or ID size and print a sheet of copies. Everything runs in your browser; your photo is never uploaded." />
+<link rel="canonical" href="https://photobooth-peach-mu.vercel.app/" />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -42,7 +44,7 @@
       </div>
       <p class="drop-hint">or drop a photo anywhere on this page</p>
       <p id="status" class="hint" role="status" aria-live="polite"></p>
-      <p class="foot-m">Your photo never leaves this device · <a href="licenses/THIRD_PARTY_NOTICES.txt">Licences</a></p>
+      <p class="foot-m">Your photo never leaves this device · <a href="/en">Guides</a> · <a href="licenses/THIRD_PARTY_NOTICES.txt">Licences</a></p>
     </div>
   </section>
 
@@ -137,7 +139,7 @@
 <div id="drop" aria-hidden="true"><!--kiesel:content--><p>Drop your photo here</p></div>
 <p id="toast" role="status" aria-live="polite"></p>
 <img id="printImg" alt="Print sheet" />
-<footer>No uploads, no tracking. All processing happens in your browser. <a href="licenses/THIRD_PARTY_NOTICES.txt">Open-source licences</a></footer>
+<footer><a href="/en">Photo guides</a> · <a href="/de" hreflang="de" lang="de">Auf Deutsch</a><br />No uploads, no tracking. All processing happens in your browser. <a href="licenses/THIRD_PARTY_NOTICES.txt">Open-source licences</a></footer>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

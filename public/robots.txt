@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://photobooth-peach-mu.vercel.app/sitemap.xml

@@ -1,6 +1,8 @@
 [
-  {"id":"us","name":"United States passport or visa","widthMm":50.8,"heightMm":50.8,"headMinMm":25,"headMaxMm":35,"eyeLineFromBottomMm":[28,35],"background":"#ffffff","dpi":300},
-  {"id":"in","name":"India passport","widthMm":50.8,"heightMm":50.8,"headMinMm":25,"headMaxMm":35,"background":"#ffffff","dpi":300},
+  {"id":"us","name":"United States passport or visa","widthMm":50.8,"heightMm":50.8,"headMinMm":25,"headMaxMm":35,"eyeLineFromBottomMm":[28,35],"background":"#ffffff","dpi":300,"maxKb":240},
+  {"id":"in","name":"India passport","widthMm":35,"heightMm":45,"headMinMm":36,"headMaxMm":38,"background":"#ffffff","dpi":457.2,"note":"630 × 810 px for passport applications. Indian visas and OCI cards use a square photo."},
+  {"id":"invisa","name":"India visa","widthMm":50.8,"heightMm":50.8,"headMinMm":25,"headMaxMm":35,"background":"#ffffff","dpi":300,"maxKb":300},
+  {"id":"inoci","name":"India OCI card","widthMm":50.8,"heightMm":50.8,"headMinMm":25,"headMaxMm":35,"background":"#d9d9d9","dpi":300,"maxKb":200,"note":"The OCI portal asks for a light background that is not white."},
   {"id":"uk","name":"United Kingdom passport","widthMm":35,"heightMm":45,"headMinMm":29,"headMaxMm":34,"background":"#d9d9d9","dpi":300},
   {"id":"schengen","name":"Schengen visa","widthMm":35,"heightMm":45,"headMinMm":32,"headMaxMm":36,"background":"#d9d9d9","dpi":300,"note":"Not for a German passport, Personalausweis or residence permit (eAT). Since May 2025 those need a digital photo taken at the office or sent in by a certified photo provider."},
   {"id":"licence","name":"Führerschein (Germany)","widthMm":35,"heightMm":45,"headMinMm":32,"headMaxMm":36,"background":"#d9d9d9","dpi":300,"note":"Not for a German passport, Personalausweis or residence permit (eAT). Since May 2025 those need a digital photo taken at the office or sent in by a certified photo provider."},
