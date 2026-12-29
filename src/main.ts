@@ -10,7 +10,6 @@ import { drawSheet } from "./lib/sheet";
 import { autoCrop, type FaceMetrics } from "./lib/autocrop";
 import { detectFace } from "./lib/face";
 import { cutOutPerson, DEFAULT_CLEARANCE, type Cutout } from "./lib/background";
-import { markSplashSeen, shouldShowSplash } from "./lib/splash";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const country = $<HTMLSelectElement>("country"), specInfo = $("specInfo"), status = $("status");
@@ -252,7 +251,7 @@ fileIn.addEventListener("change", () => {
 // drop an image anywhere on the page
 const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes("Files");
 const dragging = (on: boolean) => document.body.classList.toggle("dragging", on);
-document.addEventListener("dragover", (e) => { if (hasFiles(e)) { e.preventDefault(); dragging(true); } });
+document.addEventListener("dragover", (e) => { if (hasFiles(e)) { e.preventDefault(); dragging(!splash.open); } });
 document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) dragging(false); });
 document.addEventListener("drop", (e) => {
   dragging(false);
@@ -261,7 +260,7 @@ document.addEventListener("drop", (e) => {
   const f = [...e.dataTransfer!.files].find((x) => x.type.startsWith("image/"));
   if (!f) { status.textContent = "That file is not an image."; return; }
   stopCam();
-  if (splash.open) splash.close();
+  if (splash.open) return; // only Start leaves the opening screen
   void loadBitmap(f);
 });
 
@@ -454,8 +453,12 @@ window.addEventListener("pagehide", stopCam);
 setSpec();
 syncControls();
 
-// first-launch splash: any way of closing it (button, Escape, Android back, backdrop) counts as seen
-splash.addEventListener("close", () => markSplashSeen(() => localStorage));
-splashGo.addEventListener("click", () => splash.close());
-splash.addEventListener("click", (e) => { if (e.target === splash) splash.close(); });
-if (shouldShowSplash(() => localStorage)) splash.showModal();
+// Opening screen, on every load (nothing remembers it). The page arrives with it open, so it is there from
+// the first paint; only a modal dialog also keeps the keyboard and screen readers out of the app behind it.
+let started = false;
+splash.addEventListener("cancel", (e) => e.preventDefault());
+splash.addEventListener("close", () => { if (!started) splash.showModal(); }); // browsers let a repeated Escape through
+splashGo.addEventListener("click", () => { started = true; splash.close(); });
+splash.removeAttribute("open");
+splash.showModal();
+splash.focus();
