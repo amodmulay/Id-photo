@@ -30,7 +30,7 @@ const btns = ["dlSheet", "dlOne", "print"].map((i) => $<HTMLButtonElement>(i));
 const splash = $<HTMLDialogElement>("splash"), splashGo = $("splashGo");
 
 let spec: CountrySpec = countries[0];
-let src: (Source & { close?: () => void }) | null = null;
+let src: ImageBitmap | null = null;
 let st: CropState = { zoom: 1, cx: 0, cy: 0, rot: 0 };
 let stream: MediaStream | null = null;
 let printUrl: string | null = null;
@@ -39,6 +39,7 @@ let loadId = 0;
 let cutter: Cutout | null = null;
 let cutout: HTMLCanvasElement | null = null; // person only, transparent elsewhere (same size as src)
 let clearRaf = 0;
+let cutting = 0; // loadId of the photo being cut out, 0 when idle
 
 function rebuildCutout(): void {
   bgClearOut.textContent = bgClear.value;
@@ -50,16 +51,38 @@ function rebuildCutout(): void {
 /** What to draw: the cutout when background replacement is on and ready, else the original. */
 const view = (): Source | null => (bgOn.checked && cutout ? cutout : src);
 
-async function runCutout(bmp: ImageBitmap, id: number): Promise<void> {
-  cutter = null; cutout = null; bgClear.disabled = true; bgOn.disabled = true; bgOn.checked = false; bgMsg.textContent = "Preparing background removal on this device…";
+/** Background replacement is opt-in: every new photo starts with it off and nothing is segmented. */
+function resetCutout(): void {
+  cancelAnimationFrame(clearRaf);
+  cutter = null; cutout = null; cutting = 0;
+  bgOn.checked = false; bgOn.disabled = false; bgClear.disabled = true; bgMsg.textContent = "";
+}
+
+/** True while the user has asked for a new background that is not ready yet. */
+const cutoutPending = (): boolean => bgOn.checked && !cutout;
+
+function syncBackground(): void {
+  bgClear.disabled = !bgOn.checked || !cutout;
+  bgMsg.textContent = cutoutPending() ? "Preparing background removal on this device…" : "";
+  renderAll();
+}
+
+/** Segment the photo the first time the switch is turned on; later toggles reuse the result. */
+async function runCutout(): Promise<void> {
+  if (!src || cutter || cutting) return;
+  const id = cutting = loadId;
+  let failed = false;
   try {
-    const c = await cutOutPerson(bmp);
+    const c = await cutOutPerson(src);
     if (id !== loadId) return;
-    cutter = c; cutout = c.render(parseFloat(bgClear.value)); bgClear.disabled = false; bgOn.disabled = false; bgOn.checked = true; bgMsg.textContent = "";
-    renderAll();
+    cutter = c; cutout = c.render(parseFloat(bgClear.value));
   } catch {
-    if (id === loadId) bgMsg.textContent = "Background removal is unavailable; the original background is kept.";
+    if (id !== loadId) return;
+    failed = true; bgOn.checked = false;
   }
+  cutting = 0;
+  syncBackground();
+  if (failed) bgMsg.textContent = "Background removal is unavailable; the original background is kept.";
 }
 
 function syncControls(): void {
@@ -138,7 +161,7 @@ function renderSheet(): void {
     (grid.rotated ? " (rotated)" : "") + (grid.count === 0 ? " - photo does not fit" : "");
   // preview at 100 dpi for speed
   drawSheet(sheet, paper.widthMm, paper.heightMm, spec, grid, renderPhoto(), 100);
-  btns.forEach((b) => (b.disabled = !src || grid.count === 0 && b.id !== "dlOne"));
+  btns.forEach((b) => (b.disabled = !src || cutoutPending() || grid.count === 0 && b.id !== "dlOne"));
 }
 
 function renderAll(): void { renderEdit(); renderSheet(); }
@@ -146,9 +169,10 @@ function renderAll(): void { renderEdit(); renderSheet(); }
 async function loadBitmap(blob: Blob): Promise<void> {
   try {
     const bmp = await createImageBitmap(blob, { imageOrientation: "from-image" });
-    src?.close?.();
+    src?.close();
     src = bmp;
     st = initialState(bmp);
+    resetCutout();
     zoom.value = "1"; rot.value = "0"; rotOut.textContent = "0°";
     status.textContent = "";
     document.body.classList.add("has-photo");
@@ -156,7 +180,6 @@ async function loadBitmap(blob: Blob): Promise<void> {
     go("adjust");
     const id = ++loadId;
     void runDetect(bmp, id);
-    void runCutout(bmp, id);
   } catch {
     status.textContent = "Could not read that image.";
   }
@@ -319,8 +342,8 @@ reset.addEventListener("click", () => {
   st = initialState(src); syncControls(); autoMsg.textContent = ""; renderAll();
 });
 autoBtn.addEventListener("click", applyAuto);
-bgOn.addEventListener("change", renderAll);
-bgClear.addEventListener("input", () => { bgOn.checked = true; rebuildCutout(); });
+bgOn.addEventListener("change", () => { syncBackground(); if (bgOn.checked) void runCutout(); });
+bgClear.addEventListener("input", rebuildCutout);
 bgClear.value = String(DEFAULT_CLEARANCE); bgClearOut.textContent = bgClear.value;
 
 country.addEventListener("change", () => { setSpec(); syncCamFrame(); applyAuto(); });
