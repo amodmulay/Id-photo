@@ -1,6 +1,6 @@
 # Kiesel Snap
 
-A browser-only tool for making ID/passport photos: pick a country preset, choose a photo or use your camera, crop with guides, and export a print-ready sheet (JPEG/PNG at 300 DPI) or print it at true size.
+A browser-only tool for making ID, visa and passport photos: pick a preset, choose a photo or use your camera, crop with guides, and export a print-ready sheet (JPEG/PNG at 300 DPI) or print it at true size.
 
 ## Interface
 

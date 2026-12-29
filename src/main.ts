@@ -12,7 +12,7 @@ import { detectFace } from "./lib/face";
 import { cutOutPerson, DEFAULT_CLEARANCE, type Cutout } from "./lib/background";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const country = $<HTMLSelectElement>("country"), specInfo = $("specInfo"), status = $("status");
+const country = $<HTMLSelectElement>("country"), specInfo = $("specInfo"), specNote = $("specNote"), status = $("status");
 const fileIn = $<HTMLInputElement>("file"), camBtn = $("camBtn"), camBox = $<HTMLDialogElement>("camBox");
 const video = $<HTMLVideoElement>("video"), snap = $("snap"), camStop = $("camStop");
 const sample = $("sample"), fileType = $<HTMLSelectElement>("fileType");
@@ -179,6 +179,7 @@ function setSpec(): void {
     row.append(dt, dd);
     return row;
   }));
+  specNote.textContent = spec.note ?? "";
   eyeHint.textContent = spec.eyeLineFromBottomMm ? " and eyes in the blue band" : "";
   bgSwatch.style.background = spec.background;
   $("bgName").textContent = spec.background === "#ffffff" ? "White" : "Light grey";
@@ -404,6 +405,10 @@ bgClear.addEventListener("input", rebuildCutout);
 bgClear.value = String(DEFAULT_CLEARANCE); syncClearance();
 
 country.addEventListener("change", () => { setSpec(); syncCamFrame(); applyAuto(); });
+// each paper brings its own margin until the user sets one
+let ownMargin = false;
+marginIn.addEventListener("input", () => { ownMargin = true; });
+paperSel.addEventListener("input", () => { if (!ownMargin) marginIn.value = String(currentPaper().marginMm); });
 [paperSel, marginIn, gapIn, maxIn].forEach((el) => el.addEventListener("input", renderSheet));
 
 // exports

@@ -1,10 +1,13 @@
 [
-  {"id":"us","name":"United States passport","widthMm":50.8,"heightMm":50.8,"headMinMm":25,"headMaxMm":35,"eyeLineFromBottomMm":[28,35],"background":"#ffffff","dpi":300},
+  {"id":"us","name":"United States passport or visa","widthMm":50.8,"heightMm":50.8,"headMinMm":25,"headMaxMm":35,"eyeLineFromBottomMm":[28,35],"background":"#ffffff","dpi":300},
   {"id":"in","name":"India passport","widthMm":50.8,"heightMm":50.8,"headMinMm":25,"headMaxMm":35,"background":"#ffffff","dpi":300},
   {"id":"uk","name":"United Kingdom passport","widthMm":35,"heightMm":45,"headMinMm":29,"headMaxMm":34,"background":"#d9d9d9","dpi":300},
-  {"id":"schengen","name":"Schengen / Germany","widthMm":35,"heightMm":45,"headMinMm":32,"headMaxMm":36,"background":"#d9d9d9","dpi":300},
+  {"id":"schengen","name":"Schengen visa","widthMm":35,"heightMm":45,"headMinMm":32,"headMaxMm":36,"background":"#d9d9d9","dpi":300,"note":"Not for a German passport, Personalausweis or residence permit (eAT). Since May 2025 those need a digital photo taken at the office or sent in by a certified photo provider."},
+  {"id":"licence","name":"Führerschein (Germany)","widthMm":35,"heightMm":45,"headMinMm":32,"headMaxMm":36,"background":"#d9d9d9","dpi":300,"note":"Not for a German passport, Personalausweis or residence permit (eAT). Since May 2025 those need a digital photo taken at the office or sent in by a certified photo provider."},
   {"id":"ca","name":"Canada passport","widthMm":50,"heightMm":70,"headMinMm":31,"headMaxMm":36,"background":"#ffffff","dpi":300},
   {"id":"au","name":"Australia passport","widthMm":35,"heightMm":45,"headMinMm":32,"headMaxMm":36,"background":"#ffffff","dpi":300},
   {"id":"cn","name":"China visa","widthMm":33,"heightMm":48,"headMinMm":28,"headMaxMm":33,"background":"#ffffff","dpi":300},
-  {"id":"jp","name":"Japan passport","widthMm":35,"heightMm":45,"headMinMm":32,"headMaxMm":36,"background":"#ffffff","dpi":300}
+  {"id":"jp","name":"Japan passport","widthMm":35,"heightMm":45,"headMinMm":32,"headMaxMm":36,"background":"#ffffff","dpi":300},
+  {"id":"job","name":"Bewerbung (job photo)","widthMm":45,"heightMm":60,"headMinMm":34,"headMaxMm":40,"background":"#ffffff","dpi":300,"note":"There is no official size. 45 × 60 mm is a common choice for a CV."},
+  {"id":"idcard","name":"Company or school ID","widthMm":35,"heightMm":45,"headMinMm":32,"headMaxMm":36,"background":"#ffffff","dpi":300,"note":"There is no official size. Check with whoever issues your card."}
 ]
