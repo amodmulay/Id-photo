@@ -5,7 +5,7 @@ import { kieselSvg } from "../lib/kieselSvg";
 import { CHECKED, topics, type Lang, type Topic } from "./content";
 
 /** Public address, for canonical and hreflang links. Change it here when the app gets its own domain. */
-export const SITE = "https://photobooth-peach-mu.vercel.app";
+export const SITE = "https://idphoto.amodmulay.com";
 
 const UI = {
   de: {
