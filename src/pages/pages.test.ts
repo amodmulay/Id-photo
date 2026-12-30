@@ -1,6 +1,8 @@
+import appPage from "../../index.html?raw";
+import robots from "../../public/robots.txt?raw";
 import { describe, expect, it } from "vitest";
 import { topics } from "./content";
-import { renderAll, sitemap } from "./render";
+import { SITE, renderAll, sitemap } from "./render";
 
 const files = renderAll("", "default-src 'self'");
 const pages = topics.flatMap((t) => [t.de, t.en]);
@@ -29,5 +31,11 @@ describe("landing pages", () => {
       expect(p.description.length).toBeLessThanOrEqual(165);
       expect(p.faq.some(([q]) => /hochgeladen|uploaded/.test(q))).toBe(true);
     }
+  });
+  it("use one site address in the app page, robots.txt, landing pages and sitemap", () => {
+    expect(appPage).toContain(`<link rel="canonical" href="${SITE}/" />`);
+    expect(robots).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+    for (const html of files.values()) for (const [, href] of html.matchAll(/<link rel="(?:canonical|alternate)"[^>]*href="([^"]*)"/g)) expect(href.startsWith(`${SITE}/`)).toBe(true);
+    for (const [, loc] of sitemap().matchAll(/<loc>([^<]*)<\/loc>/g)) expect(loc.startsWith(`${SITE}/`)).toBe(true);
   });
 });
