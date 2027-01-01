@@ -3,7 +3,7 @@ import { mmToPx } from "../layout/units";
 import { sampleSvg } from "../lib/sample";
 import { kieselSvg } from "../lib/kieselSvg";
 import { CHECKED, topics, type Lang, type Topic } from "./content";
-import { LEGAL_LINKS, legalPages, type LegalPage } from "./legal";
+import { LEGAL_LINKS, PRIVACY, legalPages, type LegalPage } from "./legal";
 
 /** Public address, for canonical and hreflang links. Change it here when the app gets its own domain. */
 export const SITE = "https://idphoto.amodmulay.com";
@@ -11,11 +11,11 @@ export const SITE = "https://idphoto.amodmulay.com";
 const UI = {
   de: {
     privacy: "Dein Foto verlässt nie deinen Browser", appLang: "Die App ist zurzeit auf Englisch.", facts: "Maße", size: "Größe", head: "Kopfhöhe", px: "Digital",
-    faq: "Häufige Fragen", sources: "Quellen", checked: "Zuletzt geprüft am 29. Dezember 2026. Es gilt, was die zuständige Stelle verlangt.", more: "Weitere Formate", other: "English", notice: "Datenschutz (Englisch)", skip: "Zum Inhalt",
+    faq: "Häufige Fragen", sources: "Quellen", checked: "Zuletzt geprüft am 29. Dezember 2026. Es gilt, was die zuständige Stelle verlangt.", more: "Weitere Formate", other: "English", skip: "Zum Inhalt",
   },
   en: {
     privacy: "Your photo never leaves your browser", appLang: "", facts: "Measurements", size: "Size", head: "Head height", px: "Digital",
-    faq: "Questions", sources: "Sources", checked: "Last checked on 29 December 2026. What the responsible office asks for always comes first.", more: "Other formats", other: "Deutsch", notice: "Privacy", skip: "Skip to content",
+    faq: "Questions", sources: "Sources", checked: "Last checked on 29 December 2026. What the responsible office asks for always comes first.", more: "Other formats", other: "Deutsch", skip: "Skip to content",
   },
 } as const;
 if (CHECKED !== "2026-12-29") throw new Error("Update the `checked` lines in render.ts to match CHECKED");
@@ -125,6 +125,6 @@ export function renderAll(css: string, csp: string): Map<string, string> {
 }
 
 export function sitemap(): string {
-  const urls = ["/", ...topics.flatMap((t) => [t.de.path, t.en.path]), ...legalPages.map((p) => p.path)];
+  const urls = ["/", ...topics.flatMap((t) => [t.de.path, t.en.path]), ...legalPages.map((p) => p.path), PRIVACY];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`;
 }

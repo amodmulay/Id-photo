@@ -21,7 +21,10 @@ function load(): Promise<FaceLandmarker> {
 
 export async function detectFace(img: ImageBitmap): Promise<DetectResult> {
   const lm = await load();
-  const res = lm.detect(img);
+  // replaced by another photo while the model loaded: a closed bitmap would break the detector for every later photo
+  if (!img.width) throw new Error("image was closed");
+  let res;
+  try { res = lm.detect(img); } catch (e) { landmarker = null; throw e; } // a failed graph stays failed, so start a new one next time
   if (res.faceLandmarks.length === 0) return { ok: false, reason: "none" };
   if (res.faceLandmarks.length > 1) return { ok: false, reason: "multiple" };
   return { ok: true, face: metricsFromLandmarks(res.faceLandmarks[0], img.width, img.height) };
