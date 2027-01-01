@@ -10,6 +10,7 @@ import { drawSheet } from "./lib/sheet";
 import { autoCrop, type FaceMetrics } from "./lib/autocrop";
 import { detectFace } from "./lib/face";
 import { cutOutPerson, DEFAULT_CLEARANCE, type Cutout } from "./lib/background";
+import { count } from "./lib/analytics";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const country = $<HTMLSelectElement>("country"), specInfo = $("specInfo"), specNote = $("specNote"), status = $("status");
@@ -239,6 +240,7 @@ async function loadBitmap(blob: Blob): Promise<void> {
     document.body.classList.add("has-photo");
     renderAll();
     go("adjust");
+    count("photo", { size: spec.id });
     const id = ++loadId;
     void runDetect(bmp, id);
   } catch {
@@ -415,6 +417,10 @@ paperSel.addEventListener("input", () => { if (!ownMargin) marginIn.value = Stri
 [paperSel, marginIn, gapIn, maxIn].forEach((el) => el.addEventListener("input", renderSheet));
 
 // exports
+function countExport(kind: "sheet" | "single" | "print", paper?: string): void {
+  count("finish", { size: spec.id });
+  count(kind, { size: spec.id, paper });
+}
 function fullSheet(): HTMLCanvasElement {
   const paper = currentPaper();
   const grid = computeGrid({
@@ -427,21 +433,23 @@ function fullSheet(): HTMLCanvasElement {
   return c;
 }
 /** Save a file, then say so. */
-async function save(make: () => Promise<Blob>, name: string, done: string): Promise<void> {
+async function save(make: () => Promise<Blob>, name: string, done: string, saved: () => void): Promise<void> {
   try {
-    if (await shareOrSave(await make(), name)) toast(done);
+    if (await shareOrSave(await make(), name)) { toast(done); saved(); }
   } catch {
     toast("That could not be saved. Please try again.");
   }
 }
 $("dlSheet").addEventListener("click", () => {
   const ext = fileType.value === "png" ? "png" : "jpg";
+  const paper = paperSel.value;
   void save(() => canvasToBlob(fullSheet(), ext === "png" ? "image/png" : "image/jpeg", 0.95),
-    `sheet-${spec.id}-${paperSel.value}.${ext}`, "Your sheet is ready. Print it at 100% scale to keep the true size.");
+    `sheet-${spec.id}-${paper}.${ext}`, "Your sheet is ready. Print it at 100% scale to keep the true size.",
+    () => countExport("sheet", paper));
 });
 $("dlOne").addEventListener("click", () => {
   const c = renderPhoto(), png = fileType.value === "png";
-  if (c) void save(() => (png ? canvasToBlob(c, "image/png") : jpegWithin(c, spec.maxKb)), `photo-${spec.id}.${png ? "png" : "jpg"}`, "Your photo is ready.");
+  if (c) void save(() => (png ? canvasToBlob(c, "image/png") : jpegWithin(c, spec.maxKb)), `photo-${spec.id}.${png ? "png" : "jpg"}`, "Your photo is ready.", () => countExport("single"));
 });
 $("print").addEventListener("click", async () => {
   const paper = currentPaper();
@@ -453,13 +461,14 @@ $("print").addEventListener("click", async () => {
   let style = document.getElementById("pageStyle") as HTMLStyleElement | null;
   if (!style) { style = document.createElement("style"); style.id = "pageStyle"; document.head.appendChild(style); }
   style.textContent = `@page{size:${paper.widthMm}mm ${paper.heightMm}mm;margin:0}`;
-  printImg.onload = () => window.print();
+  printImg.onload = () => { countExport("print", paper.id); window.print(); };
   printImg.src = printUrl;
 });
 
 window.addEventListener("pagehide", stopCam);
 setSpec();
 syncControls();
+count("visit");
 
 // Opening screen, on every load (nothing remembers it). The page arrives with it open, so it is there from
 // the first paint; only a modal dialog also keeps the keyboard and screen readers out of the app behind it.

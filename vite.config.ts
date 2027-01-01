@@ -29,4 +29,6 @@ function landingPages(): Plugin {
 
 export default defineConfig({
   plugins: [{ name: "kiesel", transformIndexHtml: { order: "pre", handler: placeKiesel } }, landingPages()],
+  // separate pages, so the app itself never loads the dashboard's code or gets its wider CSP
+  build: { rollupOptions: { input: ["index.html", "privacy.html", "admin.html"] } },
 });

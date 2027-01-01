@@ -14,3 +14,5 @@ const lic = new URL("licenses/", pub);
 mkdirSync(lic, { recursive: true });
 cpSync(new URL("@mediapipe/tasks-vision/LICENSE", nm), new URL("mediapipe-tasks-vision-LICENSE.txt", lic));
 cpSync(new URL("@mediapipe/tasks-vision/NOTICE", nm), new URL("mediapipe-tasks-vision-NOTICE.txt", lic));
+cpSync(new URL("@supabase/supabase-js/LICENSE", nm), new URL("supabase-js-LICENSE.txt", lic));
+cpSync(new URL("@supabase/phoenix/LICENSE.md", nm), new URL("phoenix-LICENSE.txt", lic));
