@@ -22,7 +22,7 @@ Every load opens with the mascot Kiesel's greeting, which closes with Start; not
 - `supabase/migrations/` holds the table. It lives in the shared `tanken` Supabase project and reuses that project's admin list (`public.admins`). The app's public key can only insert; totals come from `idphoto_stats`, which checks for an admin.
 - `/admin` (`admin.html`, `src/admin/`) is the dashboard, modelled on Fuelblick's. Sign-in is by email link, so `https://idphoto.amodmulay.com/admin` must be in Supabase under Authentication > URL Configuration > Redirect URLs. It is the only page whose CSP allows Supabase.
 - To leave your own visits out, switch counting off on `/privacy` in each browser you use.
-- When adding a count, update `privacy.html`, `api/_lib/track.ts` and the migration's check as well.
+- When adding a count, update `privacy.html`, its German version in `src/pages/legal.ts`, `api/_lib/track.ts` and the migration's check as well.
 
 ## Develop
 

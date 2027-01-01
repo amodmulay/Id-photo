@@ -1,8 +1,9 @@
 import appPage from "../../index.html?raw";
+import privacyPage from "../../privacy.html?raw";
 import robots from "../../public/robots.txt?raw";
 import { describe, expect, it } from "vitest";
 import { topics } from "./content";
-import { legalPages } from "./legal";
+import { PRIVACY, legalPages } from "./legal";
 import { SITE, renderAll, sitemap } from "./render";
 
 const files = renderAll("", "default-src 'self'");
@@ -14,8 +15,8 @@ describe("landing pages", () => {
     expect(files.size).toBe(topics.length * 2 + legalPages.length);
   });
   it("only link to pages that exist", () => {
-    const known = new Set(["/", ...[...pages, ...legalPages].map((p) => p.path)]);
-    for (const html of files.values()) for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) expect(known).toContain(href.replace(/\?.*/, ""));
+    const known = new Set(["/", PRIVACY, ...[...pages, ...legalPages].map((p) => p.path)]);
+    for (const html of files.values()) for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) expect(known).toContain(href.replace(/[?#].*/, ""));
     for (const p of pages) expect(sitemap()).toContain(p.path);
   });
   it("link the Impressum and a privacy page from every page, app included", () => {
@@ -24,6 +25,15 @@ describe("landing pages", () => {
       expect(html).toMatch(/href="\/(datenschutz|privacy)"/);
     }
     for (const p of legalPages) expect(sitemap()).toContain(`${SITE}${p.path}<`);
+  });
+  it("leave /privacy to privacy.html, which has the switch to turn counting off", () => {
+    expect(files.has("privacy.html")).toBe(false);
+    expect(privacyPage).toContain('id="countOn"');
+    expect(privacyPage).toContain('id="count"');
+    expect(sitemap()).toContain(`${SITE}${PRIVACY}<`);
+    for (const page of [privacyPage, files.get("datenschutz.html")!]) {
+      for (const text of ["LST Amod Mulay", "admin@amodmulay.com", "Vercel Inc.", "Supabase Inc.", "13 "]) expect(page).toContain(text);
+    }
   });
   it("say up front that German passport, ID card and eAT photos are not covered", () => {
     for (const id of ["home", "visa", "licence", "passbild"]) {
