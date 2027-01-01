@@ -3,7 +3,7 @@ import { mmToPx } from "../layout/units";
 import { sampleSvg } from "../lib/sample";
 import { kieselSvg } from "../lib/kieselSvg";
 import { CHECKED, topics, type Lang, type Topic } from "./content";
-import { LEGAL_LINKS, legalPages, type LegalPage } from "./legal";
+import { LEGAL_LINKS, PRIVACY, legalPages, type LegalPage } from "./legal";
 
 /** Public address, for canonical and hreflang links. Change it here when the app gets its own domain. */
 export const SITE = "https://idphoto.amodmulay.com";
@@ -125,6 +125,6 @@ export function renderAll(css: string, csp: string): Map<string, string> {
 }
 
 export function sitemap(): string {
-  const urls = ["/", ...topics.flatMap((t) => [t.de.path, t.en.path]), "/privacy", ...legalPages.map((p) => p.path)];
+  const urls = ["/", ...topics.flatMap((t) => [t.de.path, t.en.path]), ...legalPages.map((p) => p.path), PRIVACY];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`;
 }

@@ -11,7 +11,7 @@ Every load opens with the mascot Kiesel's greeting, which closes with Start; not
 ## Privacy guarantees
 
 - Photos are held only in memory and never uploaded or stored. No CDN, no external fonts, no third-party analytics.
-- The app sends anonymous usage counts to its own `/api/track` and nothing else; `privacy.html` and, in German, `src/pages/legal.ts` list every field. No cookies, no IDs, no IP address stored.
+- The app sends anonymous usage counts to its own `/api/track` and nothing else; `privacy.html` lists every field. No cookies, no IDs, no IP address stored.
 - Strict Content-Security-Policy meta tag (`default-src 'self'`, `connect-src 'self'`, ...) so the page cannot send data to any other site, including by submitting a form.
 - `vercel.json` sends the same policy as a header and stops other sites from embedding the app. Change it together with the meta tags; `src/csp.test.ts` checks that they match. Another host needs the same headers configured.
 
@@ -22,7 +22,7 @@ Every load opens with the mascot Kiesel's greeting, which closes with Start; not
 - `supabase/migrations/` holds the table. It lives in the shared `tanken` Supabase project and reuses that project's admin list (`public.admins`). The app's public key can only insert; totals come from `idphoto_stats`, which checks for an admin.
 - `/admin` (`admin.html`, `src/admin/`) is the dashboard, modelled on Fuelblick's. Sign-in is by email link, so `https://idphoto.amodmulay.com/admin` must be in Supabase under Authentication > URL Configuration > Redirect URLs. It is the only page whose CSP allows Supabase.
 - To leave your own visits out, switch counting off on `/privacy` in each browser you use.
-- When adding a count, update `privacy.html`, `src/pages/legal.ts`, `api/_lib/track.ts` and the migration's check as well.
+- When adding a count, update `privacy.html`, its German version in `src/pages/legal.ts`, `api/_lib/track.ts` and the migration's check as well.
 
 ## Develop
 
