@@ -1,4 +1,5 @@
 import appPage from "../../index.html?raw";
+import privacyPage from "../../privacy.html?raw";
 import robots from "../../public/robots.txt?raw";
 import { describe, expect, it } from "vitest";
 import { topics } from "./content";
@@ -14,8 +15,8 @@ describe("landing pages", () => {
     expect(files.size).toBe(topics.length * 2 + legalPages.length);
   });
   it("only link to pages that exist", () => {
-    const known = new Set(["/", ...[...pages, ...legalPages].map((p) => p.path)]);
-    for (const html of files.values()) for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) expect(known).toContain(href.replace(/\?.*/, ""));
+    const known = new Set(["/", "/privacy", ...[...pages, ...legalPages].map((p) => p.path)]);
+    for (const html of files.values()) for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) expect(known).toContain(href.replace(/[?#].*/, ""));
     for (const p of pages) expect(sitemap()).toContain(p.path);
   });
   it("link the Impressum and a privacy page from every page, app included", () => {
@@ -23,7 +24,17 @@ describe("landing pages", () => {
       expect(html).toContain('href="/impressum"');
       expect(html).toMatch(/href="\/(datenschutz|privacy)"/);
     }
-    for (const p of legalPages) expect(sitemap()).toContain(`${SITE}${p.path}<`);
+    for (const path of ["/privacy", ...legalPages.map((p) => p.path)]) expect(sitemap()).toContain(`${SITE}${path}<`);
+  });
+  it("never overwrite the hand-written pages, such as the privacy page with its off switch", () => {
+    for (const own of ["index.html", "privacy.html", "admin.html"]) expect(files.has(own)).toBe(false);
+    expect(privacyPage).toContain('id="countOn"');
+  });
+  it("admit the usage counts in both privacy texts and the app, and never deny them", () => {
+    expect(appPage).toContain("We count how the app is used");
+    expect(privacyPage).toContain("What we count");
+    expect(files.get("datenschutz.html")).toContain("Was wir zählen");
+    for (const html of [appPage, privacyPage, ...files.values()]) expect(html).not.toMatch(/no tracking|no statistics|does not count|keine Statistik|zählt keine/i);
   });
   it("say up front that German passport, ID card and eAT photos are not covered", () => {
     for (const id of ["home", "visa", "licence", "passbild"]) {
