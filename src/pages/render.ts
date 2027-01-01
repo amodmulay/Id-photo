@@ -3,6 +3,7 @@ import { mmToPx } from "../layout/units";
 import { sampleSvg } from "../lib/sample";
 import { kieselSvg } from "../lib/kieselSvg";
 import { CHECKED, topics, type Lang, type Topic } from "./content";
+import { LEGAL_LINKS, legalPages, type LegalPage } from "./legal";
 
 /** Public address, for canonical and hreflang links. Change it here when the app gets its own domain. */
 export const SITE = "https://idphoto.amodmulay.com";
@@ -21,6 +22,35 @@ if (CHECKED !== "2026-12-29") throw new Error("Update the `checked` lines in ren
 
 // measurements must not break across lines
 const esc = (s: string) => s.replace(/(\d) × (?=\d)/g, "$1\u00a0×\u00a0").replace(/(\d) (?=(?:mm|cm|KB|kB|dpi|%|Zoll|in)\b|%)/g, "$1\u00a0").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const legalNav = (lang: Lang) => `<nav class="legal" aria-label="${lang === "de" ? "Rechtliches" : "Legal"}">${LEGAL_LINKS[lang].map(([path, label]) => `<a href="${path}">${label}</a>`).join("")}</nav>`;
+
+function renderLegal(page: LegalPage, css: string, csp: string): string {
+  const other: Lang = page.lang === "de" ? "en" : "de";
+  return `<!doctype html>
+<html lang="${page.lang}">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="${csp}" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>${esc(page.title)}</title>
+<meta name="description" content="${esc(page.description)}" />
+<link rel="canonical" href="${SITE}${page.path}" />
+${page.other ? `<link rel="alternate" hreflang="${page.lang}" href="${SITE}${page.path}" />\n<link rel="alternate" hreflang="${other}" href="${SITE}${page.other}" />\n` : ""}<link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+<style>${css}</style>
+</head>
+<body>
+<a class="skip" href="#main">${UI[page.lang].skip}</a>
+<header><a class="brand" href="/">${kieselSvg("content")}Kiesel Snap</a>${page.other ? `<a href="${page.other}" hreflang="${other}" lang="${other}">${UI[page.lang].other}</a>` : ""}</header>
+<main id="main">
+<h1 class="legal">${esc(page.h1)}</h1>
+${page.html}
+</main>
+<footer>${legalNav(page.lang)}</footer>
+</body>
+</html>
+`;
+}
 
 export function renderPage(topic: Topic, lang: Lang, css: string, csp: string): string {
   const page = topic[lang], ui = UI[lang], other: Lang = lang === "de" ? "en" : "de";
@@ -80,20 +110,21 @@ ${page.faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join("\n")}
 <p>${ui.checked}</p>
 </section>
 </main>
-<footer><h2>${ui.more}</h2><nav aria-label="${ui.more}">${topics.filter((t) => t !== topic).map((t) => `<a href="${t[lang].path}">${esc(t[lang].link)}</a>`).join("")}</nav></footer>
+<footer><h2>${ui.more}</h2><nav aria-label="${ui.more}">${topics.filter((t) => t !== topic).map((t) => `<a href="${t[lang].path}">${esc(t[lang].link)}</a>`).join("")}</nav>${legalNav(lang)}</footer>
 </body>
 </html>
 `;
 }
 
-/** Every landing page, by the file name that serves its path. */
+/** Every landing and legal page, by the file name that serves its path. */
 export function renderAll(css: string, csp: string): Map<string, string> {
   const files = new Map<string, string>();
   for (const t of topics) for (const lang of ["de", "en"] as const) files.set(`${t[lang].path.slice(1)}.html`, renderPage(t, lang, css, csp));
+  for (const p of legalPages) files.set(`${p.path.slice(1)}.html`, renderLegal(p, css, csp));
   return files;
 }
 
 export function sitemap(): string {
-  const urls = ["/", ...topics.flatMap((t) => [t.de.path, t.en.path])];
+  const urls = ["/", ...topics.flatMap((t) => [t.de.path, t.en.path]), ...legalPages.map((p) => p.path)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`;
 }
