@@ -6,14 +6,23 @@ A browser-only tool for making ID, visa and passport photos: pick a preset, choo
 
 One HTML document with three parts: start, adjust and print sheet. On wide screens it is an ordinary scrolling page (drop a photo anywhere to load it). At 760px and below it behaves like an app: one screen at a time, with a navigation bar and working back gesture, a full-screen camera, pinch to zoom, and saving through the system share sheet where the browser supports it. It uses the system font, follows the light/dark setting, and can be added to the home screen (web app manifest; there is no service worker, so it does not work offline).
 
-Every load opens with the mascot Kiesel's greeting, which closes with Start; nothing is remembered about it. Kiesel follows the [kiesel-mascot](https://github.com/amodmulay/kiesel-mascot) skill (`skills/kiesel-mascot/SKILL.md`): `src/lib/kiesel.ts` is its artwork file, copied unchanged, and `<!--kiesel:mood-->` in `index.html` is replaced by the drawing at build time (`content`, `thinking` or `happy`). Kiesel moves only on the opening screen. The app icons follow that repo's icon study (`project/Icon.dc.html`), where the mouth drops at 32 px and below.
+Every load opens with the mascot Kiesel's greeting, which closes with Start; nothing is remembered about it. The only thing the app stores is `id-photo:no-count`, if someone turns counting off. Kiesel follows the [kiesel-mascot](https://github.com/amodmulay/kiesel-mascot) skill (`skills/kiesel-mascot/SKILL.md`): `src/lib/kiesel.ts` is its artwork file, copied unchanged, and `<!--kiesel:mood-->` in `index.html` is replaced by the drawing at build time (`content`, `thinking` or `happy`). Kiesel moves only on the opening screen. The app icons follow that repo's icon study (`project/Icon.dc.html`), where the mouth drops at 32 px and below.
 
 ## Privacy guarantees
 
-- No backend, no analytics, no CDN, no external fonts. Everything runs in your browser.
-- Strict Content-Security-Policy meta tag (`default-src 'self'`, `connect-src 'self'`, ...) so the page cannot send data elsewhere, including by submitting a form.
-- `vercel.json` sends the same policy as a header and stops other sites from embedding the app. Change it together with the meta tag; `src/csp.test.ts` checks that they match. Another host needs the same headers configured.
-- Photos are held only in memory and never uploaded or stored.
+- Photos are held only in memory and never uploaded or stored. No CDN, no external fonts, no third-party analytics.
+- The app sends anonymous usage counts to its own `/api/track` and nothing else; `privacy.html` lists every field. No cookies, no IDs, no IP address stored.
+- Strict Content-Security-Policy meta tag (`default-src 'self'`, `connect-src 'self'`, ...) so the page cannot send data to any other site, including by submitting a form.
+- `vercel.json` sends the same policy as a header and stops other sites from embedding the app. Change it together with the meta tags; `src/csp.test.ts` checks that they match. Another host needs the same headers configured.
+
+## Usage counts and dashboard
+
+- `src/lib/analytics.ts` counts six steps, each at most once per page load: `visit`, `photo`, `finish` (first save or print), `sheet`, `single`, `print`. Production builds only.
+- `api/track.ts` (Vercel function, Frankfurt) adds country, language and device type from the request headers, skips known bots and browsers sending Global Privacy Control or Do Not Track, and inserts into Supabase. It writes only on the production deployment.
+- `supabase/migrations/` holds the table. It lives in the shared `tanken` Supabase project and reuses that project's admin list (`public.admins`). The app's public key can only insert; totals come from `idphoto_stats`, which checks for an admin.
+- `/admin` (`admin.html`, `src/admin/`) is the dashboard, modelled on Fuelblick's. Sign-in is by email link, so `https://idphoto.amodmulay.com/admin` must be in Supabase under Authentication > URL Configuration > Redirect URLs. It is the only page whose CSP allows Supabase.
+- To leave your own visits out, switch counting off on `/privacy` in each browser you use.
+- When adding a count, update `privacy.html`, `api/_lib/track.ts` and the migration's check as well.
 
 ## Develop
 

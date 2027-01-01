@@ -13,7 +13,7 @@ describe("landing pages", () => {
     expect(files.size).toBe(topics.length * 2);
   });
   it("only link to pages that exist", () => {
-    const known = new Set(["/", ...pages.map((p) => p.path)]);
+    const known = new Set(["/", "/privacy", ...pages.map((p) => p.path)]);
     for (const html of files.values()) for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) expect(known).toContain(href.replace(/\?.*/, ""));
     for (const p of pages) expect(sitemap()).toContain(p.path);
   });
