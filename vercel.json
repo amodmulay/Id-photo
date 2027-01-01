@@ -1,8 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
-  "regions": [
-    "fra1"
+  "regions": ["fra1"],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "photobooth-peach-mu.vercel.app" }],
+      "destination": "https://idphoto.amodmulay.com/:path*",
+      "permanent": true
+    }
   ],
   "headers": [
     {

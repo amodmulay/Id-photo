@@ -1,5 +1,5 @@
-Third-party software, and models in ID Photo
-============================================
+Third-party software, and models in Kiesel Snap
+===============================================
 
 This app processes photos entirely in your browser. It redistributes the components below,
 unmodified, under their own licences. The full licence texts are in this folder.

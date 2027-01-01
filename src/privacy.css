@@ -20,6 +20,5 @@ a { color: inherit; text-underline-offset: 0.15em; }
 .lede, .hint { color: var(--mut); }
 .hint { font-size: 14px; }
 .back { display: inline-flex; align-items: center; min-height: 44px; }
-.todo { padding: 0 4px; font-weight: 600; color: #111; background: #ffd84d; }
 .choice { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border-radius: 12px; background: var(--surface); font-weight: 600; cursor: pointer; }
 .choice input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }

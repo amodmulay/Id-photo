@@ -123,7 +123,7 @@ function start(app: HTMLElement) {
 
   const shell = (right: Node | null, ...children: Node[]) => app.replaceChildren(
     h("main", { class: "screen admin" }, h("div", { class: "admin-measure" },
-      h("div", { class: "brand-row" }, h("h1", { class: "brand" }, "ID Photo · Admin"), right), ...children)));
+      h("div", { class: "brand-row" }, h("h1", { class: "brand" }, "Kiesel Snap · Admin"), right), ...children)));
   const signOut = () => button("Sign out", () => void sb.auth.signOut());
 
   function signIn() {

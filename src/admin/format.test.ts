@@ -37,12 +37,12 @@ it("builds the heat grid and ignores bad cells", () => {
 
 it("names codes and falls back to the raw value", () => {
   expect([countryName("DE"), countryName("?"), countryName("not a code"), languageName("de")]).toEqual(["Germany", "Unknown", "not a code", "German"]);
-  expect([sizeName("schengen"), sizeName("zzz")]).toEqual(["Schengen / Germany", "zzz"]);
+  expect([sizeName("schengen"), sizeName("zzz")]).toEqual(["Schengen visa", "zzz"]);
 });
 
 it("writes a summary with totals and the counting method", () => {
   const t = summaryText(stats, 30, "UTC");
-  expect(t).toContain("ID Photo usage, last 30 days");
+  expect(t).toContain("Kiesel Snap usage, last 30 days");
   expect(t).toContain("finished 50 (25% of visits)");
   expect(t).toContain("no unique visitors");
 });

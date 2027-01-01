@@ -73,7 +73,7 @@ export const sizeName = (k: string) => (k === "?" ? "Unknown" : countries.find((
 export function summaryText(d: Stats, days: number, tz: string): string {
   const o = d.overview;
   const lines = [
-    `ID Photo usage, last ${rangeLabel(days)}`,
+    `Kiesel Snap usage, last ${rangeLabel(days)}`,
     `Visits ${fmtInt(o.visits)} (${fmtNum(o.visits / days)} per day).`,
     `Photos added ${fmtInt(o.photos)}, finished ${fmtInt(o.finishes)} (${fmtPct(ratio(o.finishes, o.visits))} of visits).`,
     `Sheets saved ${fmtInt(o.sheets)}, single photos saved ${fmtInt(o.singles)}, prints ${fmtInt(o.prints)}.`,

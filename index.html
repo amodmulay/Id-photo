@@ -4,12 +4,14 @@
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>ID Photo</title>
+<title>Kiesel Snap: visa, licence and ID photos made in your browser</title>
+<meta name="description" content="Crop a photo to visa, driving licence, CV or ID size and print a sheet of copies. Everything runs in your browser; your photo is never uploaded." />
+<link rel="canonical" href="https://idphoto.amodmulay.com/" />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="ID Photo" />
+<meta name="apple-mobile-web-app-title" content="Kiesel Snap" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
@@ -18,22 +20,23 @@
 <body data-screen="start">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <h1>ID Photo</h1>
-  <p role="note">Your photo is never uploaded</p>
+  <h1><!--kiesel:content-->Kiesel Snap</h1>
+  <p role="note">Your photo never leaves this device</p>
 </header>
 <main id="main">
   <section id="start" aria-labelledby="startH">
     <div class="bar">
-      <h2 id="startH" tabindex="-1"><span class="d">ID photos, made on your device</span><span class="m">ID Photo</span></h2>
+      <h2 id="startH" tabindex="-1"><span class="d">ID photos, made on your device</span><span class="m"><!--kiesel:content-->Kiesel Snap</span></h2>
       <button type="button" class="bar-action" data-go="adjust">Continue</button>
     </div>
     <div id="sample" class="sample" aria-hidden="true"></div>
     <div class="intro">
       <p class="lede">Crop to the official size, then print a sheet of copies.</p>
       <div class="group country">
-        <label class="cell" for="country"><span>Country</span><select id="country"></select></label>
+        <label class="cell" for="country"><span>Photo for</span><select id="country"></select></label>
       </div>
-      <p id="specInfo" class="hint"></p>
+      <dl id="specInfo" class="facts"></dl>
+      <p id="specNote" class="hint" role="status" aria-live="polite"></p>
       <div class="actions">
         <label id="chooseBtn" class="btn" for="file"><span class="fresh">Choose photo</span><span class="again">Choose another photo</span></label>
         <input id="file" type="file" accept="image/*" class="sr" />
@@ -41,7 +44,7 @@
       </div>
       <p class="drop-hint">or drop a photo anywhere on this page</p>
       <p id="status" class="hint" role="status" aria-live="polite"></p>
-      <p class="foot-m">Your photo is never uploaded · <a href="/privacy.html" target="_blank">Privacy</a> · <a href="licenses/THIRD_PARTY_NOTICES.txt">Licences</a></p>
+      <p class="foot-m">Your photo never leaves this device<br /><a href="/en">Guides</a> · <a href="/privacy.html" target="_blank">Privacy</a> · <a href="licenses/THIRD_PARTY_NOTICES.txt">Licences</a></p>
     </div>
   </section>
 
@@ -54,6 +57,7 @@
     <div class="workspace">
       <div class="stage">
         <canvas id="edit" tabindex="0" aria-label="Crop preview. Drag to move the photo, pinch to zoom; arrow keys nudge; plus and minus zoom."></canvas>
+        <p id="busy" class="busy" role="status" hidden><!--kiesel:thinking--><span id="busyText"></span></p>
       </div>
       <div class="panel" data-tab="position">
         <div class="messages">
@@ -67,7 +71,7 @@
         </div>
         <div class="tabs">
           <div class="position">
-            <label for="zoom">Zoom</label>
+            <label for="zoom">Zoom <output id="zoomOut">1.0×</output></label>
             <input id="zoom" type="range" min="1" max="5" step="0.01" value="1" />
             <label for="rot">Rotate <output id="rotOut">0°</output></label>
             <input id="rot" type="range" min="-15" max="15" step="0.1" value="0" />
@@ -78,8 +82,7 @@
           </div>
           <div class="background">
             <label class="toggle" for="bgOn">
-              <span>Replace background</span>
-              <span id="bgSwatch" class="swatch"></span><span id="bgName" class="sr">white</span>
+              <span>Replace background <small><span id="bgSwatch" class="swatch"></span><span id="bgName">White</span></small></span>
               <input id="bgOn" type="checkbox" role="switch" disabled />
             </label>
             <label for="bgClear">Background clearance <output id="bgClearOut">50</output></label>
@@ -125,22 +128,18 @@
     <button id="snap" type="button" aria-label="Take photo"></button>
   </div>
 </dialog>
-<dialog id="splash" aria-labelledby="splashH">
+<dialog id="splash" open tabindex="-1" aria-labelledby="splashName" aria-describedby="splashText">
   <div class="splash-body">
-    <div class="portrait"><img src="/kiesel.svg" alt="Kiesel, a smiling pebble" width="240" height="188" /></div>
-    <h2 id="splashH" tabindex="-1" autofocus>Hi, I'm Kiesel</h2>
-    <p class="splash-lede">I'll help you make an ID photo that never leaves this device.</p>
-    <ul>
-      <li><strong>Private.</strong> Your photo is never uploaded. No account, no cookies. I only count how the app is used, <a href="/privacy.html" target="_blank">anonymously</a>.</li>
-      <li><strong>The right size.</strong> Pick a country and I'll line up your face to its passport or visa format.</li>
-      <li><strong>A plain background.</strong> I swap what's behind you for white or light grey.</li>
-      <li><strong>Ready to print.</strong> Copies are laid out on one sheet, at true size.</li>
-    </ul>
+    <p id="splashText">Hi, I'm Kiesel! Give me a photo and I'll size it for your passport, visa or ID, without it ever leaving this device.</p>
+    <div class="splash-kiesel"><!--kiesel:happy--><span aria-hidden="true"></span></div>
+    <button id="splashGo" type="button" class="primary">Start</button>
   </div>
-  <div class="splash-foot"><button id="splashGo" type="button" class="primary">Get started</button></div>
+  <p id="splashName">Kiesel Snap</p>
 </dialog>
+<div id="drop" aria-hidden="true"><!--kiesel:content--><p>Drop your photo here</p></div>
+<p id="toast" role="status" aria-live="polite"></p>
 <img id="printImg" alt="Print sheet" />
-<footer>Your photo is processed in your browser and never uploaded. We count how the app is used, anonymously and without cookies. <a href="/privacy.html" target="_blank">Privacy</a> · <a href="licenses/THIRD_PARTY_NOTICES.txt">Open-source licences</a></footer>
+<footer><a href="/en">Photo guides</a> · <a href="/de" hreflang="de" lang="de">Auf Deutsch</a><br />Your photo is processed in your browser and never uploaded. We count how the app is used, anonymously and without cookies. <a href="/privacy.html" target="_blank">Privacy</a> · <a href="licenses/THIRD_PARTY_NOTICES.txt">Open-source licences</a></footer>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
